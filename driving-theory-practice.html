@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driving Theory Practice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f6f8;
+        }
+        .prose h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .prose p, .prose ol, .prose ul {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        .prose ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+        }
+        .prose ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+        }
+        .prose li {
+            margin-bottom: 0.5rem;
+        }
+        .prose strong {
+            font-weight: 600;
+        }
+        /* Drawer styles */
+        #drawer {
+            transition: transform 0.3s ease-in-out;
+        }
+        #drawer-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .drawer-open #drawer {
+            transform: translateX(0);
+        }
+        .drawer-open #drawer-overlay {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .nav-button.selected {
+            background-color: rgba(74, 144, 226, 0.1);
+            border-right: 4px solid #4A90E2;
+            color: #4A90E2;
+        }
+         .nav-button.selected svg {
+            color: #4A90E2;
+        }
+        /* Custom radio button styles for test review */
+        .correct-answer-label {
+            color: #16a34a; /* green-600 */
+            font-weight: bold;
+        }
+        .incorrect-answer-label {
+             color: #dc2626; /* red-600 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="relative min-h-screen md:flex">
+        <!-- Mobile Overlay -->
+        <div id="drawer-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 opacity-0 pointer-events-none md:hidden" onclick="toggleDrawer()"></div>
+
+        <!-- Sidebar / Drawer -->
+        <aside id="drawer" class="bg-white text-gray-800 w-72 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 z-40">
+            <div class="p-4 flex items-center justify-center border-b h-[65px]">
+                <h1 class="text-xl font-bold text-blue-600">Driving Theory</h1>
+            </div>
+            <nav class="mt-4">
+                <a href="#" id="nav-learn" class="nav-button selected flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100" onclick="switchView('learn', event)">
+                    <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    Learning Hub
+                </a>
+                <a href="#" id="nav-test" class="nav-button flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100" onclick="switchView('test', event)">
+                     <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    Mock Test
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1">
+            <!-- Header -->
+            <header class="bg-white shadow-sm fixed top-0 w-full md:w-[calc(100%-18rem)] z-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center justify-between h-16">
+                        <button class="md:hidden" onclick="toggleDrawer()">
+                           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </button>
+                        <div class="relative w-full ml-4 md:ml-0">
+                            <input type="text" id="search-input" onkeyup="handleSearch()" placeholder="Search questions and theory..." class="w-full pl-10 pr-10 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500">
+                             <div class="absolute top-0 left-0 mt-2 ml-3">
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </div>
+                            <div id="clear-search-btn" class="absolute top-0 right-0 mt-2 mr-3 hidden">
+                                <button onclick="clearSearch()">
+                                    <svg class="w-5 h-5 text-gray-500 hover:text-gray-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <div id="content-area" class="p-4 sm:p-6 lg:p-8 mt-16">
+                <!-- Content will be rendered here -->
+            </div>
+        </main>
+    </div>
+
+<script>
+    // --- Data Store ---
+    const learningContent = [
+        {
+            title: "Introduction & Risk Factors",
+            content: `
+                <h3 class="text-xl font-semibold mb-2">Introduction</h3>
+                <p class="mb-4 prose">Riding and driving in Thailand can be both exciting and challenging. It is very important to familiarise yourself with the local traffic laws, signage, and driving customs. Thailand drives on the left, and road signs are usually in both Thai and English. Defensive driving and patience are key.</p>
+                <h3 class="text-xl font-semibold mb-2">Driving Risk Factors</h3>
+                <ul class="list-disc pl-6 space-y-2 prose">
+                    <li><strong>Speeding:</strong> Every 1% increase in speed gives a 4% increase in the risk of a fatal crash.</li>
+                    <li><strong>Drink-driving and drug-driving:</strong> Driving under the influence significantly increases crash risk. The risk of a fatal crash among those who have used amphetamines is about 5 times the risk of someone who has not.</li>
+                    <li><strong>Unsafe vehicles:</strong> Many vehicles are poorly maintained. Brake failure on heavy vehicles is a common cause of catastrophic accidents.</li>
+                    <li><strong>Not using safety devices:</strong> Wearing a seat-belt reduces the risk of death among drivers and front seat passengers by half. Properly fitted child seats can halve the number of child deaths.</li>
+                    <li><strong>Poor road infrastructure:</strong> Roads are not always designed for all users. Pedestrian crossings are often poorly marked and most drivers will not stop.</li>
+                    <li><strong>Distractions:</strong> Drivers using phones are 4 times more likely to be involved in a crash.</li>
+                    <li><strong>Traffic law enforcement:</strong> If traffic laws are not enforced, they cannot bring about the expected reduction in fatalities and injuries.</li>
+                </ul>
+            `
+        },
+        {
+            title: "Buying a Vehicle & Road Tax",
+            content: `
+                <h3 class="text-xl font-semibold mb-2">Buying a Vehicle</h3>
+                <p class="mb-2 prose">Foreigners can buy new and second-hand vehicles in Thailand. For new vehicles, the dealer arranges registration. You'll need signed copies of your passport, visa, and a certificate of residence from Immigration.</p>
+                <p class="mb-4 prose">When buying secondhand, you must transfer ownership at the Department of Land Transport (DLT). Ensure the seller provides the 'blue book' (for cars) or 'green book' (for motorcycles) and that there is no outstanding finance.</p>
+                <h3 class="text-xl font-semibold mb-2">Road Tax</h3>
+                <p class="mb-2 prose">Road tax must be paid annually. Failure to pay results in a fine of 1% per month. Driving without road tax can result in a fine of up to 2,000 Baht. If a vehicle is untaxed for 3 years, its registration is suspended.</p>
+                <h3 class="text-xl font-semibold mb-2">Vehicle Inspection (ตรอ.)</h3>
+                <p class="mb-4 prose">Vehicles over a certain age require an inspection before road tax can be renewed. This can be done at service centers showing the 'ตรอ' sign.
+                    <ul class="list-disc pl-6">
+                        <li>Cars, SUVs, vans and pickup trucks: 7 years and older.</li>
+                        <li>Motorcycles: 5 years and older.</li>
+                    </ul>
+                </p>
+                <h3 class="text-xl font-semibold mb-2">Temporary 'Red Plates'</h3>
+                <p class="mb-4 prose">Red plates are for new vehicles awaiting permanent registration. Officially, they restrict driving to daylight hours within the registered province, though these rules are often ignored. Always keep ownership documents in the vehicle.</p>
+            `
+        },
+        {
+            title: "Driving Licences",
+            content: `
+                <h3 class="text-xl font-semibold mb-2">Licence Requirements</h3>
+                <p class="mb-2 prose">An International Driving Permit along with your home country's licence is valid for stays of 3 months or less. For longer stays, a Thai driving licence is mandatory. Driving without a valid Thai licence can invalidate your insurance.</p>
+                <h3 class="text-xl font-semibold mb-2">Licence Types & Renewals</h3>
+                <p class="mb-2 prose">The first licence issued is a temporary one, valid for 2 years. This can then be renewed for a 5-year licence. You can apply for renewal up to 3 months before expiry. If your licence expired more than a year ago, you must retake the theory test. If it expired more than three years ago, you must retake both theory and practical tests.</p>
+                <h3 class="text-xl font-semibold mb-2">Minimum Ages</h3>
+                <ul class="list-disc pl-6 space-y-1 prose">
+                    <li><strong>15 years+:</strong> Motorcycles up to 110cc.</li>
+                    <li><strong>18 years+:</strong> Motorcycles over 110cc, cars, vans, pickups.</li>
+                    <li><strong>22 years+:</strong> Taxis, tuk-tuks, minibuses.</li>
+                </ul>
+                <h3 class="text-xl font-semibold mb-2">The Driving Test Process</h3>
+                <p class="mb-2 prose">You must book an appointment with the DLT. The process involves:</p>
+                <ol class="list-decimal pl-6 space-y-1 prose">
+                    <li><strong>Document Submission:</strong> Passport, certificate of residence, medical certificate.</li>
+                    <li><strong>Physical Tests:</strong> Reflexes, color blindness, depth perception, peripheral vision.</li>
+                    <li><strong>Theory Test:</strong> Watch 5 hours of training videos, then take a 50-question multiple-choice test. You must answer 45 questions correctly (90%) to pass.</li>
+                    <li><strong>Practical Test:</strong> A driving test on a closed course, which includes straight-line driving/reversing, parking by the kerb, and parallel parking.</li>
+                </ol>
+                <p class="mt-2 prose">If you hold a valid driving licence from your home country or a valid International Driving Permit, you are exempt from the theory and practical tests.</p>
+            `
+        },
+        {
+            title: "Road Markings & Signs",
+            content: `
+                <h3 class="text-xl font-semibold mb-2">Road Markings</h3>
+                <ul class="list-disc pl-6 space-y-2 prose">
+                    <li><strong>Dashed Yellow/White Line:</strong> Separates opposite traffic. Overtaking is permitted when safe.</li>
+                    <li><strong>Solid Yellow/White Line:</strong> Separates opposite traffic. Do not cross or overtake.</li>
+                    <li><strong>Double Solid Yellow Lines:</strong> No crossing or overtaking.</li>
+                    <li><strong>Yellow/White Kerb:</strong> No parking, but brief stops for pick-up/drop-off are allowed.</li>
+                    <li><strong>Red/White Kerb:</strong> No parking or stopping at any time.</li>
+                    <li><strong>Box Junction (Yellow Criss-Cross):</strong> Do not enter unless your exit is clear.</li>
+                </ul>
+                 <h3 class="text-xl font-semibold mb-2">Road Signs</h3>
+                <p class="prose">Signs are crucial for safety and must be obeyed.</p>
+                <ul class="list-disc pl-6 space-y-2 prose">
+                    <li><strong>Prohibitory Signs:</strong> Circular with a red border. They indicate actions you must not do (e.g., No U-Turn, No Entry).</li>
+                    <li><strong>Mandatory Signs:</strong> Circular with a blue background. They indicate actions you must do (e.g., Turn Left, Go Straight).</li>
+                    <li><strong>Warning Signs:</strong> Diamond-shaped with a yellow background. They warn of upcoming hazards (e.g., Sharp Curve, Slippery Road).</li>
+                </ul>
+            `
+        }
+    ];
+
+    const questions = [
+        // --- This array is now populated with ALL questions from the PDF ---
+        // Section 1: Vehicle law
+        { section: "Vehicle law", question: "While driving a vehicle, what document must drivers carry along with their driver's licence?", options: ["National identification card", "Copy of house registration", "A copy of the vehicle registration document", "Social insurance card"], correct: 2, image: null },
+        { section: "Vehicle law", question: "A driver violating the road traffic law and receiving a ticket from a police officer must pay a fine. Within what period must the fine be paid?", options: ["10 days", "7 days", "15 days", "30 days"], correct: 1, image: null },
+        { section: "Vehicle law", question: "When your driving licence is lost or damaged, you must apply for a replacement within how many days?", options: ["20 days", "30 days", "15 days", "45 days"], correct: 2, image: null },
+        { section: "Vehicle law", question: "What is the penalty for driving without a licence?", options: ["Imprisonment not exceeding 1 year.", "Imprisonment not exceeding 1 month or a fine not exceeding 1,000 baht or both", "A fine not exceeding 2,000 baht", "A fine not exceeding 5,000 baht"], correct: 1, image: null },
+        { section: "Vehicle law", question: "A temporary driving licence is valid for how many years?", options: ["2 years", "1 year", "3 years", "4 years"], correct: 0, image: null },
+        { section: "Vehicle law", question: "What is the penalty for driving with an expired licence?", options: ["A fine not exceeding 5,000 Baht", "Imprisonment not exceeding three months", "A fine not exceeding 2,000 Baht", "Imprisonment not exceeding one month"], correct: 2, image: null },
+        { section: "Vehicle law", question: "What is the extra charge for vehicles that pay annual tax after the due date?", options: ["1% per month", "1% per year", "10% per month", "20% per year"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Within how many days must a transfer of vehicle ownership be notified to the registrar?", options: ["15 days", "45 days", "20 days", "30 days"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Within how many days must a change of vehicle colour be reported to the registrar?", options: ["7 days", "10 days", "15 days", "20 days"], correct: 0, image: null },
+        { section: "Vehicle law", question: "How far in advance can a driver's licence be renewed?", options: ["3 months", "4 months", "6 months", "5 months"], correct: 2, image: null },
+        { section: "Vehicle law", question: "Cars of what age must be inspected before paying annual road tax?", options: ["5 years", "6 years", "3 years", "7 years"], correct: 3, image: null },
+        { section: "Vehicle law", question: "If a vehicle is moved to another province, within how many days must it be registered?", options: ["30 days", "15 days", "25 days", "20 days"], correct: 1, image: null },
+        { section: "Vehicle law", question: "Motorcycles of what age must be inspected before paying annual road tax?", options: ["1 year", "3 years", "2 years", "5 years"], correct: 3, image: null },
+        { section: "Vehicle law", question: "According to the Road Traffic Act 1979, 'vehicle' means:", options: ["Cars, motorcycles, trailers, road-rollers, tractors and other vehicles as specified in the ministerial regulations", "Cars, motorcycles, and trailers", "Cars, motorcycles, trailers, road-rollers, and tractors", "Cars, motorcycles, trailers, and tractors"], correct: 0, image: null },
+        { section: "Vehicle law", question: "According to the Road Traffic Act 1979, 'car' means:", options: ["Public transport vehicles, service vehicles, personal vehicles and taxis", "Public transport vehicles, service vehicles and personal motorcycles", "Motorcycle taxis, service vehicles and personal motorcycles", "Public transport vehicles, service vehicles and personal vehicles"], correct: 3, image: null },
+        { section: "Vehicle law", question: "According to the Road Traffic Act 1979, 'motorcycle' means:", options: ["A vehicle that runs on engine power or electric power and has no more than two wheels. If a sidecar is fitted it must have no more than one additional wheel", "A vehicle that runs on engine power or electric power and has no more than two wheels", "A vehicle that runs on engine power and has no more than two wheels", "A vehicle that runs on engine power or electric power and has more than two wheels"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Which is not a 'public hire vehicle'?", options: ["Taxi", "Personal motorcycle", "Motorcycle taxi", "Tricycle taxi"], correct: 1, image: null },
+        { section: "Vehicle law", question: "According to the Road Traffic Act 1979, 'service vehicle' means:", options: ["A rental car that carries no more than seven passengers", "A passenger car that carries no more than seven passengers", "Vehicles carrying paying passengers or rental vehicles that carry no more than seven people", "Vehicles carrying paying passengers or rental vehicles that carry more than seven people"], correct: 2, image: null },
+        { section: "Vehicle law", question: "Which is a 'personal vehicle'?", options: ["Personal motorcycle", "Taxi", "Tricycle taxi for hire", "Red licence plate car"], correct: 0, image: null },
+        { section: "Vehicle law", question: "What characteristic must a vehicle have to be used on the road?", options: ["A vehicle with the headlights not on", "A vehicle with a noise of 90 decibels", "A vehicle with 55 percent black exhaust smoke", "A registered vehicle which has paid road tax"], correct: 3, image: null },
+        { section: "Vehicle law", question: "What characteristics must a vehicle have to be registered?", options: ["The vehicle must have the correct equipment and pass a vehicle inspection.", "The vehicle must have the correct equipment.", "Car should be purchased from a car dealership.", "Vehicles that have passed a vehicle inspection from a private vehicle inspection centre."], correct: 0, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from registration:", options: ["Temple vehicles", "Foundation vehicles", "Vehicles for His Majesty the King", "Car of the Commander-in-Chief of the Armed Forces"], correct: 2, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from registration:", options: ["Temple vehicles", "Vehicles of the Police Department that are registered and have markings according to the regulations set out by the Director-General", "Vehicles of the Thai Red Cross Society", "Vehicles of the Friends in Need Foundation"], correct: 1, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from registration:", options: ["Vehicles belonging to the royal household that are registered and have markings according to the regulations specified by the Royal Secretariat", "Vehicles for His Majesty the King", "Vehicles of the Police Department that are registered and have markings according to the regulations set out by the Director-General", "All answers are correct"], correct: 3, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from registration:", options: ["A vehicle whose owner has reported it as being out of use", "Imported cars", "Personal three-wheeled vehicles", "Motorcycles used within the village area"], correct: 0, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from registration:", options: ["Vehicles that are produced or assembled for sale, or that are imported for sale, or production, or assembly, and have not yet been sold", "Personal three-wheeled vehicles", "Motorcycles used within the village area", "Temple vehicles"], correct: 0, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from paying fees except for licence plate fees:", options: ["Cars for hire", "Personal motorcycles", "Fire trucks", "Personal vans"], correct: 2, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from paying fees except for licence plate fees.", options: ["Ambulances that are not available for hire", "Personal motorcycles", "Personal cars", "Personal vans"], correct: 0, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from paying fees except for licence plate fees:", options: ["Personal vans", "Foundation vehicles", "Temple vehicles", "Vehicles of ministries, bureaux, departments, municipalities, provincial administrative organisations, Sanitary Department of Bangkok, Mueang Pattaya and other local government areas, but only for vehicles that are not used for trade or profit"], correct: 3, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from paying fees except for licence plate fees:", options: ["Private road-rollers", "State enterprise road-rollers", "Private tractors", "Personal tractors"], correct: 1, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from paying fees except for licence plate fees:", options: ["Private tractors", "State enterprise tractors", "Private road-rollers", "Provincial Government road-rollers"], correct: 3, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from paying fees except for licence plate fees:", options: ["Thai Red Cross Society vehicles", "Ruamkatanyu Foundation vehicles", "Temple vehicles", "Sai Jai Thai Foundation vehicles"], correct: 0, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from paying fees except for licence plate fees:", options: ["Diplomatic mission vehicles", "Ruamkatanyu Foundation vehicles", "Temple vehicles", "Sai Jai Thai Foundation vehicles"], correct: 0, image: null },
+        { section: "Vehicle law", question: "The following vehicles are exempt from paying fees except for licence plate fees:", options: ["Sub-district Administrative Organisation fire trucks", "Personal vans", "Vans for hire", "Personal motorcycles"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Where should you submit the application to register a vehicle?", options: ["Apply for registration at any provincial registration office", "Apply for registration at the local provincial registration office", "Apply to the registrar at the Department of Land Transport", "Apply to the registrar for the location where the vehicle is sold"], correct: 1, image: null },
+        { section: "Vehicle law", question: "How should you proceed if you wish to change the colour of a registered vehicle?", options: ["Change the colour immediately", "Notify the registrar within 15 days", "Notify the registrar within 30 days", "Notify the registrar within 7 days"], correct: 3, image: null },
+        { section: "Vehicle law", question: "How should you proceed if you wish to make changes to the car body?", options: ["Contact the transportation department after the change has been made", "Request permission from the registrar in the province where the vehicle is registered", "Changes must be notified within 15 days", "There is no need to notify the change because it is not an important aspect of the vehicle"], correct: 1, image: null },
+        { section: "Vehicle law", question: "Who is the inspector under the Motor Vehicle Act?", options: ["Department of Land Transport officials appointed by the Minister of Transport", "Officials from the Department of Land Transport", "Officials at Land Transport Company Limited", "Officials at the Department of Land Transport, and police officers"], correct: 0, image: null },
+        { section: "Vehicle law", question: "If you wish to move the registration of your vehicle to another province, within how many days must you notify the registrar?", options: ["30 days", "7 days", "15 days", "60 days"], correct: 2, image: null },
+        { section: "Vehicle law", question: "In the event the owner of a vehicle is unable to notify the move of registration province to the registrar within the time specified, which answer is correct?", options: ["This is an offence with a fine payable", "No fine is necessary", "It is not possible to notify change of registration province", "All are incorrect"], correct: 0, image: null },
+        { section: "Vehicle law", question: "If you wish to transfer ownership of a vehicle, the owner must notify the transfer to the registrar within how many days?", options: ["60 days", "25 days", "30 days", "15 days"], correct: 3, image: null },
+        { section: "Vehicle law", question: "In the event the owner of a vehicle is unable to notify the vehicle transfer to the registrar within the time specified by law, which answer is correct?", options: ["No fine is necessary", "This is an offence with a fine payable", "The vehicle cannot be transferred", "All are wrong"], correct: 1, image: null },
+        { section: "Vehicle law", question: "Which answer is wrong?", options: ["Personal cars can be used for hire", "Personal motorcycles cannot be used as motorcycle taxis", "Motorcycle taxis are used for hire to carry passengers", "Motorcycle taxis can be used for personal business"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Can Mr. A use his motorcycle taxi to take his wife to the market?", options: ["Yes, because Mr. A's wife is a family member", "Yes, because motorcycle taxis can be used for the personal business of the owner", "No, because motorcycle taxis must be rented only by the public", "No, because motorcycle taxis are prohibited from being used for the personal business of the owner"], correct: 1, image: null },
+        { section: "Vehicle law", question: "Which of these vehicles can be used for hire to carry passengers?", options: ["Motorcycle taxis", "Personal motorcycles", "Personal cars", "Personal vans"], correct: 0, image: null },
+        { section: "Vehicle law", question: "According to the vehicle law, vehicles for sale or repair (having a red licence plate) may only be driven at what times?", options: ["You can drive from 8:00 a.m. to 4:00 p.m.", "You can drive at any time", "You cannot drive because you have not paid road tax", "You can drive between sunrise and sunset"], correct: 3, image: null },
+        { section: "Vehicle law", question: "Vehicles that have not paid road tax within the specified time, must pay how much extra?", options: ["1% per month", "1% per year", "10% per month", "10% per year"], correct: 0, image: null },
+        { section: "Vehicle law", question: "What are the legal consequences for vehicles with tax overdue for three consecutive years?", options: ["Registration is suspended", "The vehicle can be inspected and the road tax renewed", "Can be done according to items a) and b)", "The vehicle can be declared unused, then re-registered."], correct: 0, image: null },
+        { section: "Vehicle law", question: "Which is correct?", options: ["Cars that have reached 5 years of use and wish to renew the road tax, must have the vehicle inspected at a private inspection centre", "Cars that have reached 7 years of use and wish to renew the road tax, must have the vehicle inspected at a private inspection centre", "Motorcycles that have reached 7 years of use and wish to renew the road tax, must have the vehicle inspected at a private inspection centre", "Cars that have reached 10 years of use and wish to renew the road tax, must have the vehicle inspected at a private inspection centre"], correct: 1, image: null },
+        { section: "Vehicle law", question: "Which is correct?", options: ["Motorcycles that have reached 5 years of use and wish to renew the road tax, must have the vehicle inspected at a private inspection centre", "Cars that have reached 5 years of use and wish to renew the road tax, must have the vehicle inspected at a private inspection centre", "Motorcycles that have reached 7 years of use and wish to renew the road tax, must have the vehicle inspected at a private inspection centre", "Cars that have reached 10 years of use and wish to renew the road tax, must have the vehicle inspected at a private inspection centre"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Which is correct while driving?", options: ["The driver must carry a copy of driving licence and the original vehicle registration", "The driver must carry original driving licence and original vehicle registration", "The driver must carry original driving licence and a copy of the vehicle registration", "The driver must carry a copy of driving licence and a copy of the vehicle registration"], correct: 2, image: null },
+        { section: "Vehicle law", question: "Which is correct?", options: ["A public vehicle driving licence can be used in place of a personal motorcycle licence", "A public vehicle driving licence can be used in place of a personal car licence", "A public vehicle driving licence can be used in place of a personal tricycle licence", "A tricycle taxi driving licence can be used in place of a personal motorcycle licence"], correct: 1, image: null },
+        { section: "Vehicle law", question: "Which is correct?", options: ["A motorcycle taxi driving licence can be used in place of a personal motorcycle licence", "A tricycle taxi driving licence can be used in place of a personal motorcycle licence", "A public vehicle driving licence can be used in place of a personal motorcycle licence", "A public vehicle driving licence can be used in place of a personal tricycle licence"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Which is correct?", options: ["A tricycle taxi driving licence can be used in place of a personal motorcycle licence", "A public vehicle driving licence can be used in place of a personal tricycle licence", "A public vehicle driving licence can be used in place of a personal motorcycle licence", "A tricycle taxi driving licence can be used in place of a personal tricycle licence"], correct: 3, image: null },
+        { section: "Vehicle law", question: "How long is a temporary personal driving licence valid for?", options: ["1 year", "2 years", "3 years", "5 years"], correct: 1, image: null },
+        { section: "Vehicle law", question: "When changing from a temporary personal car driving licence to a 5-year personal car driving licence, which answer is correct?", options: ["Can be changed 30 days in advance", "Can be changed 60 days in advance", "Can be changed 1 month in advance", "Can be changed 3 months in advance"], correct: 1, image: null },
+        { section: "Vehicle law", question: "How far in advance can you renew a 5-year personal car driving licence?", options: ["1 month", "3 months", "4 months", "6 months"], correct: 1, image: null },
+        { section: "Vehicle law", question: "Mr. K, born in Chiang Mai, wishes to obtain a temporary personal car driving licence. Where should he apply?", options: ["Any Provincial Transport Office or sub-office", "Chiang Mai Provincial Transport Office, except Bangkok", "Chiang Mai Provincial Transport Office, except Yala Provincial Transport Office, Betong District sub-office", "All are wrong"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Applicants for a temporary car driving licence must be what age?", options: ["Not less than 15 years of age", "Not less than 16 years of age", "Not less than 17 years of age", "Not less than 18 years of age"], correct: 3, image: null },
+        { section: "Vehicle law", question: "Mr. Chai, has a finger missing on his left hand. Can he apply for a temporary driving licence?", options: ["No, because Mr. Chai is physically disabled", "No, as per the regulations of the Department of Land Transport", "Yes, because he has a disability card", "Yes, because he is not physically disabled to the point where he is unable to drive"], correct: 3, image: null },
+        { section: "Vehicle law", question: "Which of the following people may apply for a driving licence?", options: ["Mr. Chai is not physically disabled to the point where he is unable to drive", "A woman who is mentally ill or mentally deranged", "Mr. Dam, who has had his licence revoked", "Nang Daeng has tuberculosis"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Mr. Daeng wishes to obtain a licence to drive a public vehicle. Which statement is correct?", options: ["Mr. Daeng is not mentally unstable or deranged", "Mr. Daeng must have held a driving licence for at least 1 year", "Mr. Daeng is not physically disabled to the point where he is unable to drive", "All are correct"], correct: 3, image: null },
+        { section: "Vehicle law", question: "Applicants for a public vehicle driving licence must have what qualities?", options: ["Must have adequate knowledge of the roads and highways in the province where the licence application will be made", "Must be at least 20 years of age", "Must have at least 5 years of driving experience", "Must have a licence to drive a motorcycle and car"], correct: 0, image: null },
+        { section: "Vehicle law", question: "Which statement is correct for applicants for a public vehicle driving licence?", options: ["Must have Thai nationality", "Must have adequate knowledge of the roads and highways in the province where the licence application will be made", "Must not be an alcoholic or drug addict", "All are correct"], correct: 3, image: null },
+        { section: "Vehicle law", question: "If it later appears that you were not entitled to apply for a driving licence, how should you proceed?", options: ["Notify the registrar to revoke the licence, and return the physical licence to the Department of Land Transport", "Notify the registrar to revoke the licence", "Continue to use the driving licence", "Return the revoked driving licence"], correct: 0, image: null },
+        { section: "Vehicle law", question: "If your licence is suspended, you have the right to appeal within how many days?", options: ["30 days", "15 days", "45 days", "60 days"], correct: 1, image: null },
+        { section: "Vehicle law", question: "If your licence is revoked, you have the right to appeal within how many days?", options: ["45 days", "30 days", "15 days", "60 days"], correct: 2, image: null },
+        { section: "Vehicle law", question: "If your licence is suspended or revoked, you have the right to appeal within how many days?", options: ["15 days", "30 days", "60 days", "90 days"], correct: 0, image: null },
+        { section: "Vehicle law", question: "If your licence is revoked, you must return the driving licence to the registrar within how many days?", options: ["30 days", "15 days", "60 days", "90 days"], correct: 1, image: null },
+        { section: "Vehicle law", question: "If your licence is lost, you must notify the registrar within how many days?", options: ["15 days", "30 days", "60 days", "90 days"], correct: 0, image: null },
+        { section: "Vehicle law", question: "If your licence is damaged, you must notify the registrar within how many days?", options: ["30 days", "15 days", "60 days", "90 days"], correct: 1, image: null },
+        { section: "Vehicle law", question: "If you are in breach of the vehicle law and are ordered to report to the registrar, you must do so within how many days?", options: ["7 days", "3 days", "10 days", "15 days"], correct: 0, image: null },
+        { section: "Vehicle law", question: "In what circumstances can a driver of a public vehicle refuse to accept a passenger?", options: ["A passenger who is deranged", "A passenger who is drunk", "A passenger bringing the smell of durian into the vehicle", "All are correct"], correct: 3, image: null },
+        { section: "Vehicle law", question: "What are drivers of taxis obliged to do?", options: ["Take passengers to the designated location using the agreed route", "Not take passengers to the designated location using the shortest route", "Not take passengers to the designated location using the fastest route", "Take passengers to the designated location using a roundabout route"], correct: 0, image: null },
+        { section: "Vehicle law", question: "What are drivers of taxis obliged to do?", options: ["Take passengers to the designated location using the shortest route", "Not take passengers to the designated location using the agreed route", "Not take passengers to the designated location using the fastest route", "Take passengers to the designated location using a roundabout route"], correct: 0, image: null },
+        { section: "Vehicle law", question: "What are drivers of public transport vehicles obliged to do?", options: ["Refuse passengers on routes where traffic is congested", "Not smoke", "Use a personal car driving licence when the public transport vehicle licence has expired", "Play loud music to reduce passenger stress"], correct: 1, image: null },
+        { section: "Vehicle law", question: "What are drivers of public transport vehicles obliged to do?", options: ["Play loud music to reduce passenger stress", "Talk loudly and disturb others", "Not cause a nuisance to others", "Smoke to reduce stress when stuck in traffic"], correct: 2, image: null },
+        { section: "Vehicle law", question: "What are drivers of public transport vehicles obliged to do?", options: ["Smoke to reduce stress when stuck in traffic", "Talk loudly", "Wear a vest while driving", "Not speak rudely or sarcastically"], correct: 3, image: null },
+        { section: "Vehicle law", question: "What are drivers of public transport vehicles obliged to do?", options: ["Not be aggressive or look down on passengers", "Talk loudly", "Wear a vest while driving", "Smoke to reduce stress when stuck in traffic"], correct: 0, image: null },
+        { section: "Vehicle law", question: "What are drivers of public transport vehicles obliged to do?", options: ["Smoke to reduce stress when stuck in traffic", "Warn passengers who dress immodestly", "Wear a bus driver's uniform on the routes where officers set up regular inspections", "Not consume alcohol"], correct: 3, image: null },
+        { section: "Vehicle law", question: "What are drivers of public transport vehicles obliged to do?", options: ["Play loud music to reduce passenger stress", "Not use narcotic drugs", "Stop the vehicle according to the needs of passengers", "Smoke to reduce stress when stuck in traffic"], correct: 1, image: null },
+        { section: "Vehicle law", question: "What are drivers of public transport vehicles obliged to do?", options: ["Not consume substances that affect the nervous system", "Drive fast when passengers are in a hurry", "Follow the wishes of the passengers to reach their destination as quickly as possible", "Smoke to reduce stress when stuck in traffic"], correct: 0, image: null },
+        { section: "Vehicle law", question: "What are drivers of public transport vehicles obliged to do?", options: ["Encourage passengers to chat", "Ask permission of the passengers to park and sleep when tired", "Not drive while impaired", "Hand out telephone numbers to solicit customers"], correct: 2, image: null },
+        { section: "Vehicle law", question: "What is the penalty for driving without a licence?", options: ["Imprisonment not exceeding 1 month, or a fine not exceeding 1,000 Baht, or both", "A fine not exceeding 1,000 Baht", "Imprisonment not exceeding 6 months, or a fine not exceeding 1,000 Baht, or both", "A fine not exceeding 2,000 Baht"], correct: 0, image: null },
+        { section: "Vehicle law", question: "What is the penalty for driving with an expired licence?", options: ["A fine not exceeding 1,000 Baht", "Imprisonment not exceeding 1 month, or a fine not exceeding 1,000 Baht, or both", "Imprisonment not exceeding 6 months, or a fine not exceeding 1,000 Baht, or both", "A fine not exceeding 2,000 Baht"], correct: 3, image: null },
+        { section: "Vehicle law", question: "Mr. A has used his car for the 6th year and wishes to pay annual road tax. What documents are required to pay the tax?", options: ["A certificate of vehicle inspection, compulsory insurance (พรบ), and vehicle registration document", "A certificate of vehicle inspection and compulsory insurance (พรบ)", "A certificate of vehicle inspection and the vehicle registration document", "A certificate of vehicle inspection, compulsory insurance (พรบ), and a copy of the vehicle registration document"], correct: 0, image: null },
+        { section: "Vehicle law", question: "When a vehicle's registration is suspended and you wish to re-register it, where can you go to check the car's condition?", options: ["The Provincial Land Transport Office where you wish to register the vehicle", "Private inspection stations in the province where you wish to register the vehicle", "The Provincial Land Transport Office or sub-office where you wish to register the vehicle", "The vehicle cannot be re-registered because the registration has been suspended"], correct: 2, image: null },
+        { section: "Vehicle law", question: "What type of insurance is required for annual road tax renewal?", options: ["Class 1 insurance", "Class 2 insurance", "Class 3 insurance", "Compulsory insurance (พรบ)"], correct: 3, image: null },
+
+        // Section 2: Traffic law
+        { section: "Traffic law", question: "What should you do when driving through a crossroads?", options: ["Strictly follow traffic lights or traffic rules", "When you see a warning sign for crossroads ahead, continue driving at normal speed", "If there is no traffic light, allow larger vehicles to go first", "When you see a warning sign for traffic lights ahead, continue driving as normal"], correct: 0, image: null },
+        { section: "Traffic law", question: "What must a driver do if he wants to make a turn?", options: ["Slow down and turn on the turn signal at least 30 metres before the junction", "Turn on the turn signal 20 metres before the junction", "Stop the car to prepare for the turn", "Accelerate before turning"], correct: 0, image: null },
+        { section: "Traffic law", question: "What must a driver do when stopping the vehicle at a junction?", options: ["Stop over the stop line", "Stop before the stop line", "Stop beyond the stop line", "Stop beyond the stop sign"], correct: 1, image: null },
+        { section: "Traffic law", question: "In which area is it prohibited to overtake?", options: ["A straight road", "A safe road", "A clear road", "A sharp curve in the road"], correct: 3, image: null },
+        { section: "Traffic law", question: "You should park within how many centimetres of the edge of the road?", options: ["Not more than 35 centimetres", "Not more than 30 centimetres", "Not more than 25 centimetres", "Not more than 40 centimetres"], correct: 2, image: null },
+        { section: "Traffic law", question: "When overtaking a car ahead you should pass on the right, except under what circumstances can you pass on the left?", options: ["When a vehicle you are overtaking is about to turn right or gives a signal to turn right", "To pass another vehicle on the left in a single lane roadway", "When you are passing another vehicle in the lane to the right of the vehicle being overtaken", "When you are passing another vehicle on the left while crossing a bridge"], correct: 0, image: null },
+        { section: "Traffic law", question: "Which vehicles can be used on the road?", options: ["Vehicles without licence plates", "Vehicles that are registered and have paid road tax", "Vehicles that have not paid road tax", "Vehicles that have been reported permanently unused"], correct: 1, image: null },
+        { section: "Traffic law", question: "Which vehicles are prohibited from being used?", options: ["Vehicles in an unroadworthy condition", "Vehicles with licence plates", "Vehicles that are registered and have paid road tax", "A car with complete equipment"], correct: 0, image: null },
+        { section: "Traffic law", question: "What does 'safe zone' mean?", options: ["A marked area to indicate to drivers that it is safe to continue", "An area that drivers can drive through", "Areas along the roadways that are clearly marked to allow pedestrians crossing the road to stop or wait, and for people to get into or out of a vehicle before crossing the road", "An area where pedestrians may cross the road without waiting"], correct: 2, image: null },
+        { section: "Traffic law", question: "Which vehicles can be used on the road?", options: ["Vehicles that are louder than the allowed level", "Vehicles that have something dragging along the roadway", "Vehicles with wheels, not tyres", "Vehicles with engine noise less than 80 decibels"], correct: 3, image: null },
+        { section: "Traffic law", question: "What does the red 'X' light above a lane indicate you should not do?", options: ["Park your car in that lane", "Stop and park in that lane", "Drive in that lane", "Stop your car in that lane"], correct: 2, image: null },
+        { section: "Traffic law", question: "When a traffic officer extends his left arm at shoulder level, drivers approaching him from which direction must stop?", options: ["From the side", "From the front and back", "From the back", "From the front"], correct: 1, image: null },
+        { section: "Traffic law", question: "When a traffic officer raises his right arm at 90 degrees with his palm up, drivers approaching him from which direction must stop?", options: ["From the back", "From the front and back", "From the front", "From the side and back"], correct: 1, image: null },
+        { section: "Traffic law", question: "What should a driver do when driving through crossroads with a flashing red traffic signal?", options: ["Stop before the stop line, and continue carefully when it is considered safe to do so and will not obstruct other traffic", "Slow down and cross the crossroads with caution", "Park the vehicle with caution", "Accelerate and go through the crossroads quickly"], correct: 0, image: null },
+        { section: "Traffic law", question: "What should a driver do when driving through crossroads with a flashing yellow traffic signal?", options: ["Slow down and cross the crossroads with caution", "Stop before the stop line, and continue carefully when it is considered safe to do so and will not obstruct other traffic", "Park the vehicle", "Accelerate and go through the crossroads quickly"], correct: 0, image: null },
+        { section: "Traffic law", question: "Driver must keep to the left of the road, except in which case is it permissible to drive on the right or beyond the centre of the road?", options: ["When there are no cars coming in the opposite direction", "When the road is very wide", "Where there is an obstacle on the left side of the road", "When the roadway is flooded with water"], correct: 2, image: null },
+        { section: "Traffic law", question: "What does a driver indicate by signalling with the arm extended and waved up and down?", options: ["Stopping", "Turning right", "Reducing speed", "Parking"], correct: 2, image: null },
+        { section: "Traffic law", question: "What distance should you drive from the vehicle in front?", options: ["Within a distance where the vehicle can be safely stopped when necessary", "Not less than 2 metres", "Not less than 1 metre", "Not less than 3 metres"], correct: 0, image: null },
+        { section: "Traffic law", question: "Drivers wishing to turn left must drive in the left lane before reaching the turn by how many metres?", options: ["Not less than 15 metres", "Not less than 20 metres", "Not less than 25 metres", "Not less than 30 metres"], correct: 3, image: null },
+        { section: "Traffic law", question: "Drivers must turn on headlights or tail-lights so that other vehicles can see them from what distance?", options: ["150 metres", "100 metres", "60 metres", "120 metres"], correct: 0, image: null },
+        { section: "Traffic law", question: "When driving in the opposite direction to other traffic, what should the driver do?", options: ["You may pass in the bus lane", "Drive on the left", "If there are obstacles ahead, it is not necessary to give way to oncoming vehicles", "In a narrow road, the driver of the smaller vehicle should stop on the left to allow the larger vehicle to pass first"], correct: 3, image: null },
+        { section: "Traffic law", question: "Drivers should not overtake other vehicles when there is fog, dust, rain, or smoke to such an extent that they cannot see the road ahead for what distance?", options: ["60 metres", "90 metres", "70 metres", "80 metres"], correct: 0, image: null },
+        { section: "Traffic law", question: "Where is it prohibited to overtake other vehicles?", options: ["On sharp curves", "Where there is an obstruction on the left", "Within 150 metres of a crossroads", "On the left when a vehicle is waiting to turn right"], correct: 0, image: null },
+        { section: "Traffic law", question: "Where can you make a U-turn?", options: ["Roads with signs prohibiting U-turns", "On a bridge", "At least 150 metres from a bridge", "In a safety zone"], correct: 2, image: null },
+        { section: "Traffic law", question: "When a driver encounters a 'left turns allowed' sign, what should the driver do?", options: ["Reduce speed and turn immediately", "Stop and wait until you see the green light to turn", "Wait for pedestrians to cross the road, and vehicles from the right to pass, then turn left", "Turn left immediately"], correct: 2, image: null },
+        { section: "Traffic law", question: "Who does not have the authority to signal traffic according to the Land Traffic Act 1979?", options: ["Motorists", "Traffic workers", "Motorcycle riders", "Pedestrians"], correct: 2, image: null },
+        { section: "Traffic law", question: "Which of the following driver's action is incorrect?", options: ["Reducing speed when reaching a roundabout", "Reducing speed when reaching a tight area", "Parking at a crossroads", "Reducing speed when someone is crossing the road"], correct: 2, image: null },
+        { section: "Traffic law", question: "Where is it possible to overtake?", options: ["At a crossroads", "On a one-way bridge", "On a sharp curve", "On a road with traffic signs allowing overtaking"], correct: 3, image: null },
+        { section: "Traffic law", question: "What must you do every time you change lanes or overtake another vehicle?", options: ["Change lane quickly", "Give a light signal or horn signal", "Overtake in front and immediately apply the brakes", "Overtake the other vehicle quickly"], correct: 1, image: null },
+        { section: "Traffic law", question: "Where can you park?", options: ["Where there is a stop sign", "In a tunnel", "At a crossroads", "In a car park in a shopping mall"], correct: 3, image: null },
+        { section: "Traffic law", question: "Which of the following is correct?", options: ["Driving in an unusual manner", "Passing a car in a tunnel", "Driving in a manner that obstructs traffic", "Driving within the specified speed limit"], correct: 3, image: null },
+        { section: "Traffic law", question: "At a railway crossing with a train coming, what should the driver do?", options: ["Stop the vehicle at least 5 metres away from the railway tracks", "Drive through quickly", "Sound the horn and drive through", "Stop and wait for the signal and turn on the hazard lights"], correct: 0, image: null },
+        { section: "Traffic law", question: "Where can the vehicle horn be used?", options: ["Near a school", "Near government offices", "Near a public park", "Near a hospital"], correct: 2, image: null },
+        { section: "Traffic law", question: "In the event of an accident where a driver flees the scene, what will happen?", options: ["It is irrelevant because we are not the party at fault", "It is assumed that he is the responsible party", "It results in us being in the right.", "He cannot be a witness"], correct: 1, image: null },
+        { section: "Traffic law", question: "When can the vehicle horn be used?", options: ["When the car in front is driving slowly", "At your convenience", "All the time", "Whenever necessary to prevent accidents"], correct: 3, image: null },
+        { section: "Traffic law", question: "What distance must you keep from the vehicle in front?", options: ["A safe distance", "13 metres", "50 metres", "3 car lengths"], correct: 0, image: null },
+        { section: "Traffic law", question: "Before turning, the driver must enter the turn lane and turn on the indicator how far in advance?", options: ["3 metres", "30 metres", "10 metres", "15 metres"], correct: 1, image: null },
+        { section: "Traffic law", question: "What is the maximum allowed alcohol level by breath test?", options: ["Not more than 60 milligrams per cent", "Not more than 70 milligrams per cent", "Not more than 50 milligrams per cent", "Not more than 80 milligrams per cent"], correct: 2, image: null },
+        { section: "Traffic law", question: "What is the penalty for driving with alcohol in the body above the legal limit?", options: ["Imprisonment not exceeding 3 months or a fine between 1,000 and 50,000 Baht", "Imprisonment not exceeding 1 year or a fine between 5,000 and 20,000 Baht, or both", "A fine not exceeding 5,000 Baht", "A fine not exceeding 10,000 Baht"], correct: 1, image: null },
+        { section: "Traffic law", question: "What is the speed limit in Bangkok, Pattaya District and municipal areas?", options: ["Not more than 90 kilometres per hour", "Not more than 80 kilometres per hour", "Not more than 60 kilometres per hour", "Not more than 100 kilometres per hour"], correct: 1, image: null },
+        { section: "Traffic law", question: "What is the speed limit outside Bangkok, Pattaya District and municipal areas?", options: ["Not more than 120 kilometres per hour", "Not more than 80 kilometres per hour", "Not more than 100 kilometres per hour", "Not more than 90 kilometres per hour"], correct: 3, image: null },
+        { section: "Traffic law", question: "When giving a turn signal, other drivers should be able to see it from what distance?", options: ["Not less than 10 metres", "Not less than 15 metres", "Not less than 60 metres", "Not less than 30 metres"], correct: 2, image: null },
+        { section: "Traffic law", question: "What hand signal should a driver make who is about to turn?", options: ["With the left hand only", "With both the left and right hands", "It is not necessary give any hand signals", "With the right hand only"], correct: 3, image: null },
+        { section: "Traffic law", question: "At a crossroads with a sign prohibiting U-turns, there is a traffic officer allowing U-turns. What should the driver do?", options: ["The driver can make a U-turn", "The driver can make a U-turn if there is no sign prohibiting", "The driver cannot make a U-turn", "The driver can make a U-turn if it is not a crossroads"], correct: 0, image: null },
+        { section: "Traffic law", question: "What should a driver do if they want to make a U-turn?", options: ["Drive in any lane", "Look for a traffic sign allowing U-turns, then use the correct lane", "Follow the lane with arrows on the road to go straight ahead", "Make a U-turn at the yellow diagonal lines"], correct: 1, image: null },
+        { section: "Traffic law", question: "Which action is correct?", options: ["Motorcycles must drive in the leftmost lane", "Passenger vehicles must drive in the rightmost lane", "Goods vehicles must drive in the rightmost lane", "It is not necessary to use the side mirrors before changing lanes"], correct: 0, image: null },
+        { section: "Traffic law", question: "When there are two or more lanes travelling in the same direction, what should a motorcyclist do?", options: ["Drive in the rightmost lane", "Drive in the leftmost lane", "Drive on the lane divider marking", "Drive in the lane which goes straight ahead"], correct: 1, image: null },
+        { section: "Traffic law", question: "Who is exempt from wearing a helmet while riding a motorcycle?", options: ["Monks and novice monks", "Passengers", "Children", "Drivers"], correct: 0, image: null },
+        { section: "Traffic law", question: "When is it appropriate to use hazard lights?", options: ["In the event of a breakdown or accident", "At any time", "When there is fog", "When driving through crossroads"], correct: 0, image: null },
+        { section: "Traffic law", question: "What should the driver be aware of when carrying a load?", options: ["A load can be carried that is wider than the vehicle by 1 metre per side", "The load cannot extend more than 2.5 metres behind the vehicle", "The height of the load measured from the load cannot be more than 5 metres", "The load cannot extend more than 50 metres in front of the vehicle"], correct: 1, image: null },
+        { section: "Traffic law", question: "What should a driver do when towing a vehicle where it is not possible to use the steering or brakes?", options: ["Use someone to push it", "Use a vehicle to push it", "Use a tow strap to tow it", "Use a method to lift the front or rear, then tow it"], correct: 3, image: null },
+        { section: "Traffic law", question: "What should the driver of a slow vehicle do?", options: ["Drive on the left or right side of the road", "Drive on the right side of the road", "Drive on the shoulder of the road", "Drive close to the left edge"], correct: 3, image: null },
+
+        // Section 3: Road markings
+        { section: "Road markings", question: "When encountering this road marking, what should the driver do?", options: ["Increase caution and stop the vehicle", "Increase caution in the pick-up and drop-off zone", "Slow down if you consider it unsafe for other cars or pedestrians in the road ahead. The car must stop before reaching the giving way line.", "Increase caution, then park the vehicle"], correct: 2, image: "https://i.imgur.com/uN5gZuD.png" },
+        { section: "Road markings", question: "What does this road marking mean?", options: ["Slow down", "Turning permitted", "Turning not permitted", "Parking allowed"], correct: 0, image: "https://i.imgur.com/gK5Wq6E.png" },
+        { section: "Road markings", question: "What should a driver do when they encounter this marking?", options: ["Slow down, then accelerate", "Slow down if you consider it unsafe for other cars or pedestrians in the road ahead. The vehicle must stop before reaching the give way line.", "Drive quickly", "Slow down and then overtake"], correct: 1, image: "https://i.imgur.com/gK5Wq6E.png" },
+        { section: "Road markings", question: "What should a driver do when they encounter this marking?", options: ["Drive within the lane, do not overtake, do not cross over or straddle the line", "Slow down and turn right", "Drive on the right, then turn left", "Increase caution and do not turn left"], correct: 0, image: "https://i.imgur.com/V7RjB9x.png" },
+        { section: "Road markings", question: "What should a driver do when they encounter this marking?", options: ["Increase caution and do not overtake", "Drive in the lane, do not drive straddle the line, but you may overtake", "Increase caution and do not change lane", "Drive more slowly and drive astride the line"], correct: 1, image: "https://i.imgur.com/o2P8W9e.png" },
+        { section: "Road markings", question: "What does this road marking mean?", options: ["Do not stop any type of vehicle within the box, unless waiting to turn right", "All types of cars can be parked", "All types of cars can stop", "All types of cars can make a U-turn"], correct: 0, image: "https://i.imgur.com/0v5z4jM.png" },
+
+        // Section 4: Prohibitory & mandatory signs
+        { section: "Prohibitory & mandatory signs", question: "What should a driver do when they encounter this sign?", options: ["Overtaking of other vehicles is allowed", "Give way to other vehicles", "Stop", "No overtaking allowed"], correct: 3, image: "https://i.imgur.com/0mF8yJg.png" },
+        { section: "Prohibitory & mandatory signs", question: "What should a driver do when they encounter this sign?", options: ["No vehicles allowed beyond the sign", "Pedestrians are allowed in this area", "Cars only allowed beyond the sign", "All vehicles are allowed beyond the sign"], correct: 0, image: "https://i.imgur.com/4lG4L0y.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["No U-turns to the right", "No U-turns to the left", "Make a U-turn to the left", "Make a U-turn to the right"], correct: 0, image: "https://i.imgur.com/3y7eBqJ.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Make a U-turn to the left", "No U-turns to the right", "No U-turns to the left", "Make a U-turn to the right"], correct: 2, image: "https://i.imgur.com/d7B5S7H.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Make a U-turn to the left", "Make a U-turn to the right", "No left turn", "No U-turns to the left"], correct: 2, image: "https://i.imgur.com/7gH3y7e.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Make a U-turn to the left", "Make a U-turn to the right", "No U-turns to the left", "No right turn"], correct: 3, image: "https://i.imgur.com/x5d2S6f.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Do not change lanes to the right", "Change lane to the right", "Do not change lanes to the left", "Change lane to the left"], correct: 2, image: "https://i.imgur.com/yF5wP1k.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Do not turn right or make a U-turn", "Turn left or make a U-turn", "Turn right or make a U-turn", "Do not turn left or make a U-turn"], correct: 0, image: "https://i.imgur.com/z1q1W5F.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Do not turn left or make a U-turn", "Turn left or make a U-turn", "Turn left or right", "No left or right turn"], correct: 0, image: "https://i.imgur.com/qL8Yh0z.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["All types of cars may pass the sign", "No cars may pass the sign", "Only cars prohibited from entry", "Cars may park, drop off and pick up in this area"], correct: 1, image: "https://i.imgur.com/d9jF8gG.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["All types of trucks are prohibited from entering and exiting the area", "Trucks are allowed into the area", "No cars may pass the sign", "All types of car are allowed to pass the sign"], correct: 0, image: "https://i.imgur.com/u0f5R3v.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["No trucks allowed", "Motorcycles are prohibited", "All types of cars are prohibited", "All types of cars are allowed"], correct: 1, image: "https://i.imgur.com/m2p7R8f.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Cars are prohibited", "Cars may not park, but can drop off and pick up in this area", "All types of vehicle are allowed to pass the sign", "All types of motorcycles and cars are prohibited from entering and exiting"], correct: 3, image: "https://i.imgur.com/r7w8bYk.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["No parking", "No stopping", "Horns prohibited", "Horns permitted"], correct: 1, image: "https://i.imgur.com/lJ4yO6r.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Stop the vehicle", "No parking", "Overtaking permitted", "Give way"], correct: 1, image: "https://i.imgur.com/k6w7B0K.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Food cart parking", "Bicycle parking", "Motorcycle parking", "All vehicles prohibited from parking or stopping"], correct: 3, image: "https://i.imgur.com/lJ4yO6r.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["No pedestrians", "Pedestrian crossing", "Crossing zone", "Pedestrian zone"], correct: 0, image: "https://i.imgur.com/T0a7d5C.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["No vehicles over 50kg weight", "No noise over 50 decibels", "Do not drive faster than the km/hr stated on the sign", "Drive faster than 50km/hr"], correct: 2, image: "https://i.imgur.com/B7y3L2H.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["No vehicles wider than specified", "No vehicles longer than specified", "Trucks over the specified weight are prohibited", "Speed limit"], correct: 0, image: "https://i.imgur.com/z0a9M3b.png" },
+        { section: "Prohibitory & mandatory signs", question: "What should a driver do when they encounter this sign?", options: ["Vehicles must not stopping", "Cars can continue as this is the major road", "Slow down and continue slowly", "Stop to allow pedestrians to cross and other vehicles to pass, before continuing when safe to do so"], correct: 3, image: "https://i.imgur.com/z6p1wRk.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Give way to pedestrians and vehicles at the junction ahead", "No U-turn to the left", "No U-turn to the right", "Must U-turn to the right"], correct: 0, image: "https://i.imgur.com/y1v2r7f.png" },
+        { section: "Prohibitory & mandatory signs", question: "What should a driver do when they encounter this sign?", options: ["Cars cannot pass the sign", "Stop at the sign and give way to oncoming vehicles", "Slow down and keep left", "Slow down and keep right"], correct: 1, image: "https://i.imgur.com/g0P1E1z.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Do not go straight on", "Must continue straight ahead", "Do not enter", "Keep left"], correct: 1, image: "https://i.imgur.com/o5X4r9d.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Must keep left ahead", "Right only", "Do not keep right", "Must keep right"], correct: 0, image: "https://i.imgur.com/m4v3d1L.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Straight ahead only", "Keep left only", "Do not keep right", "Must keep right ahead"], correct: 3, image: "https://i.imgur.com/x4W5Y1r.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Left turn only", "Right turn only", "Keep right", "Keep left of the sign"], correct: 0, image: "https://i.imgur.com/C3f1e9S.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Keep right of the sign", "Keep left", "Turn left", "Turn right"], correct: 3, image: "https://i.imgur.com/a9F3g8t.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Do not pass on the left or right", "Keep left or right", "Keep right only", "Keep left only"], correct: 1, image: "https://i.imgur.com/v8t4H5G.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["No left turn", "No right turn", "Turn left", "Turn right"], correct: 2, image: "https://i.imgur.com/C3f1e9S.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["No left turn", "No right turn", "Turn left", "Turn right"], correct: 3, image: "https://i.imgur.com/a9F3g8t.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Turn left or right", "No left or right turn", "No left turn or straight ahead", "No right turn or straight ahead"], correct: 0, image: "https://i.imgur.com/qL8Yh0z.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Go straight ahead, no left turn", "No left turn or straight ahead", "Go straight ahead or turn left", "No right turn or straight ahead"], correct: 2, image: "https://i.imgur.com/o5X4r9d.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Go straight ahead or turn right", "No left turn or straight ahead", "No right turn or straight ahead", "Go straight ahead or turn left"], correct: 0, image: "https://i.imgur.com/a9F3g8t.png" },
+        { section: "Prohibitory & mandatory signs", question: "What should a driver do when they encounter this sign?", options: ["Cars must drive on the left only", "All vehicles must go right around the roundabout", "Push in or cut in front of other vehicles on the roundabout", "Drivers of all types of vehicles must drive around the left side of the roundabout, and must stop to wait for vehicles on the roundabout to pass first"], correct: 3, image: "https://i.imgur.com/uR8yM0X.png" },
+        { section: "Prohibitory & mandatory signs", question: "What should a driver do when they encounter this sign?", options: ["Drive in the car and motorcycle lane", "Drive in the bus only lane, do not enter at other times", "Drive straight ahead or turn right", "Do not drive straight ahead or turn right"], correct: 1, image: "https://i.imgur.com/p7R2X2V.png" },
+        { section: "Prohibitory & mandatory signs", question: "What should a driver do when they encounter this sign?", options: ["Vehicles with 3 or more occupants may use this lane", "Vehicles with only 1 occupant may use this lane", "Vehicles with more than 3 occupants cannot use this lane", "Vehicles with 2 occupants may use this lane"], correct: 0, image: "https://i.imgur.com/d9jF8gG.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Motorcycles only", "Public transport vehicle lane", "Cycle lane", "Pedestrians only"], correct: 0, image: "https://i.imgur.com/m2p7R8f.png" },
+        { section: "Prohibitory & mandatory signs", question: "What does this sign mean?", options: ["Turn left", "No right turn", "Minimum speed 50 km/hr", "Accelerate"], correct: 2, image: "https://i.imgur.com/B7y3L2H.png" },
+
+        // Section 5: Warning signs
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of workers and machinery in the road", "Slow down and be careful of surveyors in the road", "Slow down and be careful of workers and machinery in the road", "Slow down and be careful of inspectors in the road"], correct: 0, image: "https://i.imgur.com/T0a7d5C.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of surveyors in the road", "Drive fast and be careful of workers in the road", "Drive fast and be careful of machinery in the road", "Slow down and be careful of inspectors in the road"], correct: 0, image: "https://i.imgur.com/k6w7B0K.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Drive fast and be careful of workers in the road", "Drive fast and be careful of a passing train ahead", "Slow down and be careful of surveyors in the road", "Slow down and be careful of construction ahead"], correct: 3, image: "https://i.imgur.com/b9F1e4W.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Drive fast and be careful of a narrow bridge ahead", "Slow down and be careful of a steep descent ahead", "Drive fast and be careful of a steep ascent ahead", "Slow down and be careful of the diversion to the left ahead"], correct: 3, image: "https://i.imgur.com/yF5wP1k.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of a steep ascent ahead", "Slow down and be careful of the diversion to the right ahead", "Drive fast and be careful of a steep descent ahead", "Slow down and be careful of a narrow bridge ahead"], correct: 1, image: "https://i.imgur.com/V7RjB9x.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down for the left curve ahead", "Slow down and observe caution", "Slow down for the sharp right curve ahead", "Slow down for the right curve ahead"], correct: 0, image: "https://i.imgur.com/tZ2eR4z.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Drive fast to maintain balance in the curve ahead", "Slow down for the left curve ahead", "Slow down and keep left with caution", "Slow down for the sharp right curve ahead"], correct: 2, image: "https://i.imgur.com/x5d2S6f.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down, keep right and follow the sharp curve starting on the left", "Slow down and increase caution", "Slow down, keep left and follow the sharp curve starting on the right", "Slow down, keep right and follow the winding road starting on the left"], correct: 1, image: "https://i.imgur.com/z1q1W5F.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of the left junction ahead", "Drive carefully for the minor road T-junction ahead", "Drive carefully for major road meeting a minor road at a T-junction ahead", "Drive carefully for the major road Y-junction ahead"], correct: 2, image: "https://i.imgur.com/Qh0Fw3U.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of the minor road junction to the right ahead", "Drive with caution for the major road junction with a minor road on the right ahead", "Drive with caution for the minor road junction on the right ahead", "Drive with caution for the major road junction on the right ahead"], correct: 1, image: "https://i.imgur.com/y1v2r7f.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["The major road meets with a Y-junction", "The major road meets with a T-junction", "The major road meets a minor road at a Y-junction", "2 minor roads meet the major road, with the first junction on the left"], correct: 3, image: "https://i.imgur.com/g0P1E1z.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["2 minor roads meet the major road, with the first junction on the right", "The major road meets with a Y-junction", "The major road meets with a T-junction", "The major road meets a minor road at a Y-junction"], correct: 0, image: "https://i.imgur.com/o5X4r9d.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["A major road meets a minor road at a T-junction", "Major roads meet at a Y-junction", "A minor road meets a major road from the left", "Major roads meet at a T-junction"], correct: 3, image: "https://i.imgur.com/Qh0Fw3U.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["A minor road meets a major road from the right", "A minor road meets a major road from the left", "A minor road meets a minor road from the left", "A major road meets a major road from the left"], correct: 1, image: "https://i.imgur.com/tZ2eR4z.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["A major road leaves the major road to the left in a Y-junction", "A minor road leaves the major road to the left in a Y-junction", "A minor road leaves the minor road to the left in a Y-junction", "A minor road leaves the major road to the right in a Y-junction"], correct: 1, image: "https://i.imgur.com/C3f1e9S.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["A minor road leaves the major road to the left in a Y-junction", "A major road leaves the major road to the left in a Y-junction", "A minor road leaves the major road to the right in a Y-junction", "A minor road leaves the minor road to the left in a Y-junction"], correct: 2, image: "https://i.imgur.com/a9F3g8t.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Roundabout ahead", "Junction ahead", "Road narrows ahead", "Major roads join ahead"], correct: 0, image: "https://i.imgur.com/uR8yM0X.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Road narrows on the right ahead", "Road curves to the left ahead", "Road narrows on the left ahead", "Road narrows ahead"], correct: 3, image: "https://i.imgur.com/qL8Yh0z.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Road narrows ahead", "Road narrows on the right ahead", "Road narrows on the left ahead", "Road widens ahead"], correct: 2, image: "https://i.imgur.com/o2P8W9e.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Road narrows on the right ahead", "Road narrows ahead", "Road narrows on the left ahead", "Road widens ahead"], correct: 0, image: "https://i.imgur.com/d7B5S7H.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of vehicles approaching from the opposite direction over the bridge", "Slow down and be careful of road narrowing ahead", "Slow down and be careful of lanes reducing ahead", "Slow down and be careful of road narrowing on the left ahead"], correct: 0, image: "https://i.imgur.com/uN5gZuD.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Left lane closed ahead", "Right lane closed ahead", "Both lanes closed ahead", "Left lane reduced ahead"], correct: 0, image: "https://i.imgur.com/yF5wP1k.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Right lane closed ahead", "Both lanes closed ahead", "Left lane reduced ahead", "Left lane closed ahead"], correct: 0, image: "https://i.imgur.com/V7RjB9x.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Continue at normal speed being careful of the passing train", "Slow down and check for trains to the left and right. If a train is coming, stop and wait at least 5 metres from the tracks", "Drive fast because a train is coming", "Drive fast as there is no obstruction"], correct: 1, image: "https://i.imgur.com/b9F1e4W.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and prepare to stop as there is no barrier ahead", "Slow down and prepare to stop for the narrow bridge ahead", "Drive fast without stopping as there is no barrier ahead", "Slow down and prepare to stop"], correct: 0, image: "https://i.imgur.com/k6w7B0K.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful. Vehicles less than 2.5 metres in width may proceed", "Slow down and be careful. The road ahead is wider than 2.5 metres", "Slow down and be careful. The tunnel ahead is lower than 2.5 metres in height", "Slow down and be careful. The road ahead is higher than 2.5 metres"], correct: 0, image: "https://i.imgur.com/z0a9M3b.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful. The road ahead is narrower than 2.5 metres", "Slow down and be careful. The road ahead is wider than 2.5 metres", "Slow down and be careful. The road is higher than 2.5 metres", "Slow down and be careful. Vehicles less than 2.5 metres in height may proceed"], correct: 3, image: "https://i.imgur.com/gK5Wq6E.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of oncoming vehicles on the steep hill ahead", "Drive fast to avoid falling rocks", "Slow down and be careful, select neutral or switch off the engine for safety", "Slow down and be careful, steep descent ahead, use low gear"], correct: 3, image: "https://i.imgur.com/b9F1e4W.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Select neutral or switch off the engine for safety", "Steep ascent ahead, use low gear", "Steep ascent ahead, select neutral", "Drive fast"], correct: 1, image: "https://i.imgur.com/uN5gZuD.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful, road ahead is uneven and potholed", "Slow down and be careful of falling rocks", "Slow down and be careful of the loose road surface", "Slow down and be careful of the slippery road surface"], correct: 0, image: "https://i.imgur.com/0v5z4jM.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of vehicle jumping", "Slow down and be careful of the dip ahead", "Slow down and be careful of steep descent", "Slow down and be careful of steep ascent"], correct: 1, image: "https://i.imgur.com/o2P8W9e.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be extremely careful of the loose road surface", "Slow down and be extremely careful of the narrow right lane", "Slow down and be careful of sliding, road ahead is slippery and can cause accidents", "Slow down and be extremely careful of the curve ahead"], correct: 2, image: "https://i.imgur.com/V7RjB9x.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of the loose surface being thrown up", "Slow down and be careful of falling rocks", "Slow down and be careful of the slippery surface", "Slow down and be careful of the winding road"], correct: 0, image: "https://i.imgur.com/yF5wP1k.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of falling rocks blocking the road", "Slow down and be extremely careful of the steep ascent", "Slow down and be extremely careful of the steep descent", "Slow down and be extremely careful of the narrow road"], correct: 0, image: "https://i.imgur.com/z1q1W5F.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Uneven road surface", "Opening bridge", "Risk of vehicle jumping", "Winding road"], correct: 1, image: "https://i.imgur.com/qL8Yh0z.png" },
+        { section: "Warning signs", question: "What do these signs mean?", options: ["Cannot move to the frontage road", "Change carriageway as directed by the sign", "Do not change lane", "Exit to the frontage road"], correct: 1, image: "https://i.imgur.com/m4v3d1L.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Drivers on the major road should be careful and prepare to exit", "Drivers on the major road should be careful and prepare to exit using the curve to the left", "Drivers on the major road should be careful and prepare to exit using the curve to the right", "Drivers on the frontage road should prepare to join the major road"], correct: 3, image: "https://i.imgur.com/tZ2eR4z.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Drivers on the major road should prepare to join the frontage road, drivers on the frontage road should be careful of vehicles joining in the same direction", "Drivers on the major road should prepare to enter a winding road beginning on the left", "Drivers on the major road should prepare to exit to a winding road beginning on the left", "Drivers on the major road should prepare to exit to a winding road beginning on the right"], correct: 0, image: "https://i.imgur.com/x5d2S6f.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of vehicles merging from the left travelling in the same direction", "Slow down and be careful of the curve to the right ahead", "Slow down and be careful of the sharp curve to the left ahead", "Slow down and be careful of the curve to the left ahead"], correct: 0, image: "https://i.imgur.com/C3f1e9S.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of vehicles merging from the right travelling in the same direction", "Slow down and be careful of the road joining from the left ahead", "Slow down and be careful of the two-way traffic lanes ahead", "Slow down and be careful of the major roads joining ahead"], correct: 0, image: "https://i.imgur.com/a9F3g8t.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Keep left and be careful of the narrow lane on the left", "Keep left and be careful of the narrow lane on the right", "Keep left and be careful of the steep descent", "Keep left and drive carefully"], correct: 3, image: "https://i.imgur.com/o2P8W9e.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and keep left, be careful of the merging right lane", "Slow down and keep left, be careful, the road ahead merges and has no median", "Slow down and keep left, be careful of the two-way traffic ahead", "Slow down and keep left, be careful of the merging left lane"], correct: 2, image: "https://i.imgur.com/v8t4H5G.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["No U-turns ahead", "Curve to the left ahead", "End of dual carriageway ahead", "End of dual carriageway ahead"], correct: 2, image: "https://i.imgur.com/d7B5S7H.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Curve to the right ahead", "End of dual carriageway ahead", "Curve to the left ahead", "Turn left ahead"], correct: 0, image: "https://i.imgur.com/x5d2S6f.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down, keep left and be careful of oncoming traffic", "Slow down, keep left, one-way traffic ahead", "Slow down, keep left, one-way traffic on the left ahead", "Slow down, keep left, one-way traffic on the right ahead"], correct: 0, image: "https://i.imgur.com/g0P1E1z.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and prepare to respond to the traffic light", "Slow down and prepare to enter two-way traffic", "Slow down and prepare to make a U-turn ahead", "Slow down and prepare to enter one-way traffic ahead"], correct: 0, image: "https://i.imgur.com/B7y3L2H.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Prepare to turn left", "Slow down and be careful of pedestrians crossing, as there is a crossing ahead and pedestrians may be crossing at all times", "Prepare to park", "Prepare to give way"], correct: 1, image: "https://i.imgur.com/T0a7d5C.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and prepare to join two-way traffic", "Slow down and prepare to give way to other traffic at the sign", "Slow down and prepare to join one-way traffic", "Slow down and prepare to make a U-turn ahead"], correct: 1, image: "https://i.imgur.com/y1v2r7f.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down as there are workers in the road ahead", "Slow down and be careful of pedestrians crossing, this is a built-up area with pedestrians crossing at all times", "Slow down, school ahead", "Slow down, schoolchildren ahead"], correct: 3, image: "https://i.imgur.com/k6w7B0K.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and beware of thieves", "Slow down and beware of danger", "Slow down and be careful of schoolchildren, if during school hours horns should not be used", "Slow down and beware of pedestrians crossing"], correct: 2, image: "https://i.imgur.com/lJ4yO6r.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and beware of pedestrians crossing", "Slow down and beware of animals crossing ahead", "Slow down and be careful of schoolchildren", "Slow down and beware of danger"], correct: 1, image: "https://i.imgur.com/0mF8yJg.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Beware pedestrians crossing", "Be careful of schoolchildren", "Beware of danger", "Beware of low flying aircraft"], correct: 3, image: "https://i.imgur.com/4lG4L0y.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of danger ahead, e.g. road collapse", "Slow down and be extremely careful of schoolchildren", "Slow down and beware animals", "Slow down and be extremely careful of pedestrians crossing"], correct: 0, image: "https://i.imgur.com/d9jF8gG.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["No overtaking zone", "Overtaking zone", "Give way zone", "Stopping zone"], correct: 0, image: "https://i.imgur.com/0mF8yJg.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down, keep left", "Slow down, keep right", "Slow down, no overtaking", "Slow down"], correct: 3, image: "https://i.imgur.com/u0f5R3v.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Merge in turn ahead", "Road curves back to the left", "Road curves back to the right", "Curve to the left ahead"], correct: 1, image: "https://i.imgur.com/m2p7R8f.png" },
+        { section: "Warning signs", question: "What does this sign mean?", options: ["Curve to the right ahead", "Road curves back to the right", "Curve to the left ahead", "Sharp curve to the left ahead"], correct: 1, image: "https://i.imgur.com/x5d2S6f.png" },
+        { section: "Warning signs", question: "What should a driver do when they encounter this sign?", options: ["Slow down and be careful of the winding road ahead starting with a curve to the right", "Slow down and keep right, follow the winding road starting with a curve to the left", "Slow down and keep left, follow the road curving sharply back starting on the right", "Slow down and keep right, follow the road curving sharply back starting on the left"], correct: 0, image: "https://i.imgur.com/z1q1W5F.png" },
+
+        // Section 6: Information signs
+        { section: "Information signs", question: "What does this sign mean?", options: ["U-turn ahead", "No U-turn ahead", "No overtaking", "Expressway begins"], correct: 0, image: "https://i.imgur.com/3y7eBqJ.png" },
+        { section: "Information signs", question: "What should a driver do when they encounter this sign?", options: ["U-turn possible ahead", "No U-turns", "Only cars may U-turn", "Turn left ahead"], correct: 0, image: "https://i.imgur.com/d7B5S7H.png" },
+        { section: "Information signs", question: "What should a driver do when they encounter this sign?", options: ["U-turn ahead", "Slow down and be careful of pedestrians crossing, stop if a pedestrian is crossing", "No crossing zone", "Handicapped zone"], correct: 1, image: "https://i.imgur.com/T0a7d5C.png" },
+
+        // Section 7: Driving etiquette
+        { section: "Driving etiquette", question: "What should you do when approaching a roundabout with no traffic lights?", options: ["Give way to cars on the right already in the roundabout.", "Give way to cars on the left already in the roundabout", "Give way to cars entering the roundabout and turning left", "Give way to cars entering the roundabout and going straight on"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "When turning at a crossroads that has 2 or more traffic lanes, which is correct?", options: ["Change to the left or right lane while in the turn", "Drive across lanes to make the turn larger", "Stay in the same lane from when you enter the crossroads until you have completed the turn", "Drive in the leftmost lane and change to the right-hand lane while turning"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "If you are driving past the entrance to a side-street and there are many vehicles waiting to turn into your road, what should you do?", options: ["Sound your horn or signal your lights to warn vehicles as you drive past", "Allow vehicles in the side-street to exit, alternating one for one with vehicles going straight", "Drive closer to the vehicle ahead to prevent vehicles in the side-street from exiting", "Drive quickly past the side-street as a warning that you are not stopping"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "What part do attitude and manners play in driving safely?", options: ["Drive slowly and keep calm", "Be a good driver", "Drive mindfully and strictly follow the traffic rules, with manners and respect for other drivers", "Drive well and no accidents will occur"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "What should drivers not do when getting the green light to proceed?", options: ["Slowly move off keeping a suitable distance from the vehicle ahead", "Slow down and allow motorcycles or cars ahead to move away first", "Check for other vehicles entering the crossroads before moving off", "Sound the horn and accelerate away quickly"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "What should drivers do when seeing an amber light?", options: ["Slow down and stop the vehicle at the white line to avoid running the red light", "Sound the horn to tell the driver ahead to speed up so as not to be stopped at the red light", "Change lane to pass vehicles ahead to avoid stopping at the red light", "Follow the vehicle in front and pass the red light signal"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "What should drivers do when seeing a person about to step on a pedestrian crossing ahead?", options: ["Sound the horn to warn the person crossing and drive past quickly", "Brake to alert vehicles behind that you are stopping, then stop at the crossing line", "Drive closely behind the vehicle ahead to avoid stopping at the crossing", "Overtake and vehicles stopped at the crossing and drive quickly on"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "Which is the correct light signal to give when negotiating crossroads?", options: ["Use the hazard lights when going straight ahead", "Use only the right turn signal", "Always use either the left or right turn signal", "There is no need to give a turn signal when following a vehicle turning in the same direction"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Which passengers should wear a seat belt for safety?", options: ["The driver and all front and rear seat passengers, both adult and child", "The driver and front seat passengers only", "Drivers and passengers more than 12 years of age", "Drivers and passengers, except the elderly and children aged under 12"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "How should drivers overtake other vehicles safely and correctly?", options: ["Sound the horn before overtaking, then accelerate to pass on the left or right", "Use the turn signal before overtaking, then accelerate to overtake before cutting back in and slowing down", "Sound the horn then accelerate to overtake and pass, keeping parallel to the vehicle being overtaken", "Use the turn signal before overtaking, accelerate and overtake, use the turn signal to return into the original lane and adjust speed to any traffic ahead"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "What should you do if another driver gives a turn signal to request to join the traffic lane with you?", options: ["Signal your intent by slowing down, leaving some distance to the vehicle ahead so that they can change traffic lanes safely", "Sound your horn as a warning, drive fast and close to the vehicle in front to prevent them joining your lane", "Drive close to the vehicle in front to prevent them joining your lane", "Speed up to prevent them joining your lane"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "When driving in the rightmost traffic lane and a vehicle approaches from behind at high speed, what should you do?", options: ["Use the right turn signal and continue at the same speed to let the driver of the other vehicle know they must change to the left traffic lane if they want to pass", "Accelerate to escape the vehicle behind and keep as much distance as possible from the vehicle behind", "Continue driving at the same speed so that those behind have to change to the left traffic lane", "Use the left turn signal, move into the left traffic lane and accelerating to race with the vehicle in the right traffic lane"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "What should you do if another driver gives way for you to go first or join a traffic lane?", options: ["Accelerate the car and cut into the next traffic lane", "Nod your head or raise your hand to say thank you, then quickly move your car away or join the traffic lane", "Drive away or join the traffic lane slowly so as not to inconvenience the other driver", "Drive away or join the traffic lane slowly, then try to squeeze into the next traffic lane"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "What actions of a driver are not acceptable and may cause an accident?", options: ["Follow the vehicle in front, keeping an appropriate distance", "Reversing without checking for other vehicles or people", "Sound the horn to warn a vehicle that is reversing into yours while stopped at a traffic light", "Turn on the fog lights when it is raining heavily"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "Which is the polite and correct use of high beam?", options: ["Turn on the high beam to check the road and roadside conditions, only on dark routes with no vehicle ahead or oncoming traffic. High beams should be switched off immediately there is a vehicle ahead or oncoming traffic", "Turn on the high beam instead of running lights when driving on country roads without streetlamps on both sides of the road, and able to see the tail lights of the vehicle ahead", "Turn on the high beams when entering a curve, only on dark routes with vehicles ahead and oncoming traffic", "Turn on the high beams when ascending or descending a hill without streetlamps on both sides of the road, and able to see the tail lights of the vehicle ahead"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "Which action of the driver shows good manners and consideration for other road users?", options: ["Overtaking and pushing into a traffic queue waiting to enter a bridge or side road", "Driving on the road shoulder to push in front of vehicles in the traffic lane", "Turning the vehicle around on roads with two-way traffic, blocking other road users", "Not stopping the vehicle on yellow diagonal lines or at the entrance to side roads, and giving way to other vehicles while stuck in traffic"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "Which is correct behaviour and shows good manners of the driver?", options: ["Parking in a disabled space, even though not disabled", "Intending to go straight but driving in the left or right traffic lane, or making a U-turn", "Always using a proper U-turn road, even if it is far away", "Parking in front of other cars, and leaving the vehicle in gear with the handbrake on"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "When driving into a built-up area with congested traffic, what should the driver do?", options: ["Sound the horn to hurry up the vehicle ahead and warn pedestrians to move out of the way", "Slow down and be careful of pedestrians, sound the horn only when necessary to warn pedestrians or other vehicles", "Push past parked cars or pedestrians by driving into the oncoming traffic lane", "Drive the wrong way to escape traffic jams and take another route"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "When you are driving and see a person waiting to cross the road, what will you do?", options: ["Try to drive past quickly", "Sound your horn and drive past quickly", "Slow down, safely bring your vehicle to a stop, allow them to cross the road", "Brake hard to allow them to cross the road"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "If you encounter another vehicle making a U-turn in your lane, what will you do?", options: ["Be generous and give way to the other driver", "Become annoyed, sound your horn, stop and give way", "Accelerate to prevent them from turning", "Avoid the car by passing in another lane"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "How should the headlights be used when driving at night?", options: ["Turn on high beam all the time while driving", "Turn on both the headlights and fog lights", "Turn on the headlights, fog lights and hazard lights", "Switch off high beam when there is a vehicle ahead or coming in the opposite direction"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "What is the appropriate way to use headlights when driving at night through curves, dual carriageways and crossroads?", options: ["Slow down before entering a crossroads, flash your lights and turn on your hazard lights", "Before entering a curve, flash your lights and turn them down to low beam when there are cars coming in the opposite direction", "Slow down before turning on high beam", "Slow down before turning on low beam"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "What should you do when driving through a built-up area, school zone, or place where there are many people?", options: ["Slow down, sound your horn and use caution", "Slow down and use caution when driving", "Sound your horn and slow down", "Sound your horn and accelerate away quickly"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "What will you do if you see the driver of a public bus, truck or other vehicle acting recklessly, in a manner that can cause an accident?", options: ["Turn on hazard lights to warn cars behind", "Accelerate to overtake quickly", "Chase the car and sound the horn to stop such behaviour", "Slow down, keep away from the vehicle and notify the police immediately"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "Which one do you think is an example of rude driving?", options: ["Driving at normal speed when another car flashes its lights asking you to give way", "Keeping left or giving way to emergency vehicles", "Following too closely and sounding the horn on the expressway", "Slow down to allow other cars to pass"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Which one do you think is an example of driving without consideration for others?", options: ["Drive while tired, drowsy, or under the influence of alcohol", "Slow down and be careful when driving past a school zone with many students around", "Stop driving immediately when tired and sleepy", "None are correct"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "What do you think drivers should do to maintain safety?", options: ["Chat and flirt with a girlfriend while driving", "Use a mobile phone while driving", "Drink alcohol, stay up late, get up early to drive", "Be careful, have discipline and respect the traffic rules"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "How should you drive correctly on an expressway?", options: ["Drive in the rightmost lane", "Drive fast in the rightmost lane", "Do not drive faster than the speed specified by law", "Do not let vehicles pass you on the left side"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Which is the most correct practice?", options: ["Drive with a valid licence and follow the traffic rules", "Study and learn the traffic rules", "Study and learn the traffic rules both domestically and abroad", "Listen carefully to the training videos for the driving test"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "Which is a correct Practice?", options: ["Sometimes check the vehicle and sometimes don't check", "Never inspect, look after, or maintain the vehicle", "Inspect the vehicle once a year", "Check the vehicle according to the owner's manual"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "Which of the following is a considerate driver?", options: ["Prepare both the vehicle and passengers before leaving", "Check and maintain the vehicle regularly", "Drive fast and overtake in order to reach the destination quickly and on time", "Drive slowly and keep to the right throughout the journey"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "How should you drive during heavy rain?", options: ["Drive slowly and turn on your headlight high beam", "Slow down, drive carefully, turn on your headlights and windscreen wipers", "Drive carefully and turn on your headlights and fog lights", "Stop the vehicle on the road and wait until the rain stops before continuing"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "How should you drive when going uphill and downhill on a winding road?", options: ["Use the brakes all the way downhill and use a high gear", "Accelerate to go uphill and downhill", "Use the correct speed and appropriate gear", "Use a high gear while going uphill, downhill, and around curves"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "How should you prepare a vehicle before travelling long distances?", options: ["Study the route and get enough sleep", "Study the route and read tourist guidebooks until late at night", "Add more lubricant than the specified amount in case of leaks", "Lower tyre pressure to provide more grip on the road"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "If the left lane is free, what should you do if a vehicle comes up close behind you in the rightmost lane and sounds its horn?", options: ["Let the other vehicle overtake, then chase it", "Accelerate quickly so as not to allow the other vehicle to overtake", "Give way and move carefully into the left lane", "Use the left turn signal to tell the other vehicle to overtake on the left"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "You are in a traffic jam and the vehicle in front decides to use the road shoulder on the left. Other vehicles then follow. What will you do?", options: ["Stay in your original lane", "Use the left turn signal and follow immediately", "Use turn signals and pass carefully on the left", "Use turn signal and pass to the right in the lane of oncoming traffic"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "Which of the following should you do on the road?", options: ["Follow closely behind large trucks to avoid crashing into oncoming traffic", "Raise your hand to protect your eyes from bright sunlight", "Drive against the flow of traffic to save fuel", "Drive within the speed limit and overtake only when necessary"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "While you are driving in the rightmost lane at the appropriate speed on a highway, a vehicle comes up quickly behind or flashes its lights for you to give way. What should you do?", options: ["Continue driving normally because you are following the traffic rules. You are not driving fast nor breaking the law.", "Allow the vehicle to overtake by turning on the left turn signal and moving into the left or middle lane", "Slow down to compel the other driver to drive at the same legal speed as you", "Accelerate to get away from the vehicle behind"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "What should you not do in order to reach your destination safely?", options: ["Hurry in order to reach the destination before it gets dark", "Familiarise yourself with the vehicle you will drive if it is a vehicle you have never driven before", "Get enough rest and do not drink alcohol", "Drive responsibly"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "Another driver gives way to you while driving. What should you not do?", options: ["Smile to express gratitude", "Bow your head to express gratitude", "Raise your right hand to express gratitude", "Turn on your high beam to express gratitude"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "If you are driving illegally, breaking traffic rules, or causing distress to other drivers, what should you do when another drivers admonishes you?", options: ["Request legal action to determine which party is right and which party is wrong", "Stop your vehicle and ask what kind of trouble you have caused", "Raise your right hand and bow your head to acknowledge your mistake and apologise", "Drive away as quickly as possible"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Which of the following shows awareness of safe driving by avoiding risky behaviour and unsafe actions?", options: ["Follow traffic rules at all times while driving, whether there is a traffic police officer or not", "Adjust your vehicle's equipment, components and systems to differ from the condition that it came from the factory", "If you are on a main road and reach a junction, you may always go first. It is not necessary to give way to vehicles on the minor road", "Turn on hazard lights when parking in a prohibited area"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "While you are driving on the road and there is an accident ahead, which should you not do to indicate to the vehicle behind that you are slowing down or stopping?", options: ["Give a brake light signal in advance by tapping the brake pedal once or twice, then brake gradually", "Brake hard when you reach the vehicle that has had an accident ahead", "Give a brake light signal in advance by tapping the brake pedal once or twice, then brake to a stop", "Press and hold the brakes so that the brake light stays on and the vehicle behind will know to come to a stop, then release the brake pedal"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "Which is not good manners when overtaking or changing lane safely and politely?", options: ["Give way if the vehicle ahead uses a turn signal to change lane", "Always use the right turn signal before overtaking to let the other driver know your intention.", "Do not overtake on narrow roads or where overtaking is prohibited", "Drive slower on narrower roads and overtake with caution"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "What is good etiquette when a vehicle behind indicates to overtake you?", options: ["Switch on hazard lights", "Sound the horn", "Use a left turn signal", "Use a high beam signal"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Which behaviour demonstrates a driver's awareness of safety?", options: ["Always think of safety, giving consideration to other people, including pedestrians and other road users", "Follow the traffic light signals or traffic signs, otherwise you will be caught and fined", "When changing lanes push in without giving a signal, because if you signal to other drivers they will not give way for you to change lane", "At a crossroads with traffic lights, follow the signals only. It is not necessary to look left and right"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "While driving, you see people crossing the road ahead where is no marked crossing. What is the correct thing to do?", options: ["Drive past normally, as they should use a marked crossing to cross over safely", "Flash your high beam to warn them not to cross, then drive quickly past", "Sound your horn to warn them that crossing may result in being hit by a car", "Slow down and check for safety, allowing people to cross the road safely first"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "After surviving an accident, which answer reflects a drivers awareness of safety in the use of a car and the road?", options: ["Mr. D said that he just went to exorcise misfortune yesterday, otherwise he probably would not have survived", "Mr. A said that he was protected by the amulet around his neck", "Mrs. B said that this year the fortune teller predicted that her luck would be good and she would have no problems", "Ms. C said I have studied to know how to drive safely at all times"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "Good driving etiquette makes the roads safer. Which is the etiquette that should be followed?", options: ["When turning, no matter which lane you are in, you must remain in that lane until it is safe to change lanes", "While driving in the right lane at the legal speed limit and a car approaches from behind going faster, it is not necessary to give way as the other car is speeding", "When two vehicles arrive at a crossroads or roundabout at the same time, the faster vehicle always has right of way", "Fog lights are a decoration that makes a car look better, they can be used when there is no fog"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "When should the driver sound the horn?", options: ["To chase away pedestrians intending to use a crossing", "To make the vehicle ahead drive faster", "To prevent danger or accidents that may arise from the vehicle", "To greet other drivers you know"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Which driver's action is most likely to cause an accident?", options: ["Talking to passengers", "Listening to music", "Singing a song", "Using a mobile phone while driving"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "Which is good driving etiquette?", options: ["Spitting on the road", "Smoking and throwing away the cigarette butt on the road", "Stopping to let pedestrians cross the road at a zebra crossing", "Shouting and cursing at other drivers who displease you"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "This question has been omitted as it is not used in the English version of the theory test", options: ["", "", "", ""], correct: 0, image: null },
+        { section: "Driving etiquette", question: "Awareness of road safety should be cultivated by who?", options: ["Everyone", "Drivers only", "Pedestrians only", "Passengers only"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "What should the driver do when they see a pedestrian crossing the road?", options: ["Sound the horn", "Drive past without stopping", "Use judgement", "Stop to allow pedestrians to cross first"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "What is the first thing to consider if someone is injured in an accident?", options: ["Moving the vehicles involved in the accident", "Helping the injured", "Waiting for the insurance agent", "Waiting for the police officer"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "What effect will leaving too much distance to the vehicle ahead have?", options: ["Reduce accidents", "Will drive more safely", "Will cause traffic congestion", "Traffic will move freely"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Which of the following is correct according to the traffic rules and driving etiquette?", options: ["Driving to cut closely in front of another vehicle", "Driving slowly in the rightmost lane", "Driving at a speed of 150 km/h where the road is empty", "Stopping to allow pedestrians to cross the road where there is a crossing"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "What should drivers not do?", options: ["Drive carefully during rain and when the roads are slippery", "Drive at high speed in areas with heavy traffic", "Strictly follow the traffic rules", "Use a turn signal to overtake"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "How should you change traffic lanes?", options: ["Use the turn signal and change lane", "Change lane quickly to avoid other vehicles", "Check your side mirrors, use the turn signal and change lane when it is safe to do so", "Change lane immediately when the speed is appropriate"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Which is wrong?", options: ["Do not overtake on the left in areas where overtaking on the left is prohibited", "Do not talk on the phone while driving", "Do not stop or park to chat in the middle of the road", "Stop the car to let people cross the road"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "What is the key factor that causes most road accidents?", options: ["The driver", "The road conditions", "The vehicle condition", "The environment"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "What causes the most accidents?", options: ["Driving too close to the vehicle ahead", "Overtaking illegally", "Cutting in to traffic", "Speeding"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "Which is a driving behaviour that should be avoided?", options: ["Drive slow, keep right", "Drive fast, keep right", "Drive slow, keep left", "All are correct"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "Which shows good manners when driving?", options: ["Driving in the wrong direction on the road shoulder", "Pushing past a queue at a slip road", "Stopping to let pedestrians cross the road", "Change lanes without using a turn signal"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Parking in front of someone's driveway, leaving the handbrake on and the vehicle in gear.", options: ["Can be done because it is parked on a public road", "Should not be done because it is difficult for others", "Can be done because the homeowner can get their car out", "Should not be done because the vehicle may be damaged"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "Which is bad driving manners?", options: ["Stopping to let people cross the road at a zebra crossing", "Nodding your head in thanks when someone gives way", "Following close to the vehicle ahead", "Not using high beam when there is oncoming traffic"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "The main cause of accidents is?", options: ["People", "People and vehicles", "People, vehicles and roads", "People, vehicles, roads and the environment"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "Which is not a safe and fuel-efficient way to drive?", options: ["Revving the engine before moving away", "Not starting the engine when parked", "Driving at an appropriate speed", "Not overloading the vehicle"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "What is the reason driving at night results in more accidents than driving during the day?", options: ["Reduced visibility", "The driver and vehicle are not prepared for driving at night", "The driver falls asleep due to fatigue", "Driving while intoxicated"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "Which of the following is incorrect?", options: ["When there is oncoming traffic you should use low beam", "High beam can be used when following a vehicle ahead, as it does not have any effect on that vehicle", "During the evening, near dusk, more caution must be used because this is the time when the eyes need to adjust from daytime to nighttime", "Lower speeds should be used at night than during the day"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "What should you do when you meet traffic queuing at the foot of a slip-road bridge for a junction?", options: ["Sound the horn to have other drivers give way to you joining the front of the queue", "Use a turn signal to have other drivers give way to you joining the front of the queue", "Use high beam to push in at the front of the queue", "Join the back of the traffic queue"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "Under which circumstances can you use high beam?", options: ["Momentary use to see a traffic sign or the road ahead", "Use high beam when there is a vehicle ahead or oncoming traffic", "When dissatisfied with the behaviour of the driver ahead", "Use high beam to let other drivers know they should drive faster and not block the road"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "What should you do when parking your vehicle blocks others?", options: ["Apply the handbrake", "Select neutral gear and do not apply the handbrake", "Leave the vehicle in a forward gear", "Leave the vehicle in reverse gear"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "Which action is careless and can cause the greatest danger?", options: ["Putting bright blue and silver lights around the registration plate", "Playing music loudly with the window open", "Spitting out of the vehicle", "Throwing a can of drink out of the car while it is moving"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "What should you do if an emergency vehicle approaches you from behind with its siren on?", options: ["Turn on hazard lights and accelerate immediately", "Change traffic lane to the right immediately", "Change to the left traffic lane as soon as it is safe to do so", "Turn on the right turn light and continue driving"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "Which of the following is the correct use of the horn?", options: ["To warn others to be aware of dangers that may arise from the vehicle", "To warn the car in front to drive faster", "To scare pedestrians who want to cross the road", "To greet people you know"], correct: 0, image: null },
+        { section: "Driving etiquette", question: "What should you do if you are driving into the zebra crossing area?", options: ["Continue driving at the same speed", "Slow down", "Sound your horn", "Increase speed"], correct: 1, image: null },
+        { section: "Driving etiquette", question: "What should the red car in the picture do?", options: ["Wait until the pedestrians have crossed, then turn", "Wave your hands and shout to hasten the pedestrians", "Sound your horn to prevent the pedestrians from crossing", "Drive very close to the pedestrians"], correct: 0, image: "https://i.imgur.com/k6w7B0K.png" },
+        { section: "Driving etiquette", question: "What should the yellow car in the picture do?", options: ["Sound the horn to have others stop and give way", "Drive out immediately", "Drive slowly out, moving forward a little at a time", "Turn left, then back using a U-turn instead"], correct: 3, image: "https://i.imgur.com/lJ4yO6r.png" },
+        { section: "Driving etiquette", question: "When you want to turn left into a side road, as in the picture, what should you do?", options: ["Stop and wait", "Sound the horn to stop the pedestrians", "Drive very close to the pedestrians", "Wave your hand to hurry the pedestrians across the road"], correct: 0, image: "https://i.imgur.com/T0a7d5C.png" },
+        { section: "Driving etiquette", question: "What should vehicles near a crossing do, as in the picture?", options: ["Sound the horn to stop the pedestrians", "Drive close to the vehicle ahead", "Drive onto the zebra crossing", "Stop the car before reaching the zebra crossing"], correct: 3, image: "https://i.imgur.com/B7y3L2H.png" },
+        { section: "Driving etiquette", question: "From the picture, if the yellow car wants to go straight ahead, what should he do?", options: ["Sound the horn continuously", "Stop and wait until the car ahead has passed", "Use high beam", "Try to drive through the gap"], correct: 1, image: "https://i.imgur.com/z0a9M3b.png" },
+        { section: "Driving etiquette", question: "What is the correct way to exit a side street onto a major road?", options: ["Sound the horn to have other drivers give way", "It is not necessary to use a turn signal", "Stop and wait for pedestrians and cars on the main road to go first", "Drive out as quickly as possible so as not to waste time"], correct: 2, image: null },
+        { section: "Driving etiquette", question: "As in the picture, if the traffic light is green and you want to turn right, but you hear the siren of a fire engine approaching in the right lane, what should you do?", options: ["Use your right turn signal to let the fire engine know you will turn right first", "Turn right before the fire engine arrives", "Turn right without paying and attention to the fire engine", "Wait for the fire engine to pass, then turn"], correct: 3, image: "https://i.imgur.com/z6p1wRk.png" },
+        { section: "Driving etiquette", question: "As in the picture, if the traffic light is green and you want to continue straight, but you hear the siren of an ambulance approaching from the right, what should you do?", options: ["Stop and wait for the ambulance to pass", "Drive through quickly so you do not get in the way of the ambulance", "Sound your horn to warn the ambulance that you will go first", "Drive as normal"], correct: 0, image: "https://i.imgur.com/y1v2r7f.png" },
+        { section: "Driving etiquette", question: "Is it acceptable to park for a short period as in the picture?", options: ["Parking is not possible for any reason", "Can park if you remain in the car", "Can park if you turn on hazard lights", "Cannot park without paying the parking attendant"], correct: 0, image: "https://i.imgur.com/g0P1E1z.png" },
+        { section: "Driving etiquette", question: "What must you do when you hear the siren of an emergency vehicle?", options: ["Pretend you did not hear it", "Sound your horn to warn other drivers", "Flash high beam to warn other drivers", "Try to get out of the way of the emergency vehicle"], correct: 3, image: null },
+        { section: "Driving etiquette", question: "What should you do when a vehicle you are overtaking uses the turn signal to join your lane?", options: ["Sound the horn as a warning", "Accelerate", "Slow down", "Turn on high beam as a warning"], correct: 2, image: "https://i.imgur.com/o5X4r9d.png" },
+        { section: "Driving etiquette", question: "In the situation in the picture, what should the driver of the yellow car do?", options: ["Stop as close to the vehicle ahead as possible", "Stop and let the red vehicle coming from the right see the front of the car", "Sound the horn", "Stop as close to the vehicle ahead as possible, and switch on the hazard lights"], correct: 1, image: "https://i.imgur.com/m4v3d1L.png" },
+        { section: "Driving etiquette", question: "Which action is correct according to driving etiquette?", options: ["Drive at high speed and change lanes frequently", "Drive closely behind the vehicle ahead to make him give way", "Sound the horn signal to scare pedestrians", "Give way to pedestrians who are crossing the road"], correct: 3, image: null },
+      // Section 8: Safe driving
+    { section: "Safe driving", question: "What should drivers not do if driving while it is raining?", options: ["Increase the speed of your vehicle", "Turn on the windscreen wipers", "Use increased caution", "Slow down to a speed slower than normal"], correct: 0, image: null },
+    { section: "Safe driving", question: "What should I do if the car breaks down?", options: ["Park the car in the middle of the road", "Put some branches on the road at the back of the car", "Burn the forest at the side of the road if it is night", "Bring the car to the side of the road and turn on the hazard lights"], correct: 3, image: null },
+    { section: "Safe driving", question: "What colour are the warning lights on the car's dashboard that should not appear while driving?", options: ["Red", "Green", "Yellow", "Blue"], correct: 0, image: null },
+    { section: "Safe driving", question: "What position should your fingers be in on the steering wheel?", options: ["All five fingers should be holding the steering wheel lightly", "All fingers should clench the wheel as tightly as possible", "All fingers should touch the steering wheel lightly, so you can turn it with one hand", "Use just the thumb and index finger to hold the steering wheel"], correct: 0, image: null },
+    { section: "Safe driving", question: "What should a driver do if they lose control of a vehicle on a wet road?", options: ["Apply the brakes immediately, then slowly start to accelerate again", "Get off the power, apply the brakes to shift to a lower gear", "Get off the power, grip the steering wheel and keep the car in check", "Step on the brakes while accelerating to gain control"], correct: 2, image: null },
+    { section: "Safe driving", question: "What should you do if the engine stops while driving up a steep hill?", options: ["Apply the brakes, shift into neutral and let the car roll back", "Apply the brakes, pull on the handbrake and restart the engine", "Change to a lower gear, pull on the handbrake and restart the engine", "Let the car roll and keep control"], correct: 1, image: null },
+    { section: "Safe driving", question: "What should you do if the windscreen gets cracked while driving?", options: ["Stay calm, slow down, drive to the side of the road, turn on hazard lights", "Stay calm, turn on hazard lights and continue driving", "Stay calm, turn on hazard lights and stop the car immediately", "Stay calm, stop at the side of the road"], correct: 0, image: null },
+    { section: "Safe driving", question: "What equipment should be inspected for safety before driving during the rainy season?", options: ["Windscreen wipers", "Radiator water level", "Battery fluid", "Check the car's doors and windows"], correct: 0, image: null },
+    { section: "Safe driving", question: "Which of these is incorrect when turning on the headlights?", options: ["When visibility ahead is less than 150 metres", "When rushing to get to work", "When it is raining heavily", "When there is smoke covering the road"], correct: 1, image: null },
+    { section: "Safe driving", question: "While driving the car there is a bad smell, the air conditioner stops working and the engine will not accelerate. What should you do?", options: ["Continue driving", "Slow down and continue driving", "Immediately stop the vehicle in the middle of the road and not move it", "Park the car in a safe place and call a mechanic"], correct: 3, image: null },
+    { section: "Safe driving", question: "What steps should you follow when parking on a steep hill?", options: ["Press the clutch, press the brake, pull the handbrake, and shift gear to neutral", "Press the clutch, press the brake, and shift gear into neutral", "Press the clutch, press the brake, pull the handbrake", "Press the brake and pull the handbrake"], correct: 2, image: null },
+    { section: "Safe driving", question: "What effect does the way you turn the steering wheel while parking have?", options: ["Makes turning the steering wheel easier", "The tyre tread wears out faster", "Wastes power-steering fluid", "Wastes fuel"], correct: 1, image: null },
+    { section: "Safe driving", question: "What should you do when stopping your car suddenly? (the car does not have ABS brakes)", options: ["Press the brakes hard without releasing", "Press the clutch first and then press the brakes", "Press the brakes and clutch together", "Apply and release the brakes (apply the brakes repeatedly)"], correct: 3, image: null },
+    { section: "Safe driving", question: "A car travelling at high speed suddenly applies the brakes. What effect will it have? (the car does not have ABS brakes)", options: ["The vehicle will stop within a short distance", "The wheels will lock and the car will spin", "The car will gradually slow down", "The wheels will lock and the car will stop immediately"], correct: 1, image: null },
+    { section: "Safe driving", question: "What are the symptoms if a tyre bursts while driving?", options: ["The steering will become lighter", "The steering will become heavy and the car will lean", "The car will stop suddenly", "The brakes will not work"], correct: 1, image: null },
+    { section: "Safe driving", question: "What should the driver do if a tyre deflates or bursts while driving?", options: ["Stay calm, control the steering, slow down and do not apply the brakes suddenly", "Step on the brakes as quickly as possible", "Turn the steering quickly to get to the side of the road", "Change gear to neutral and quickly press the brake"], correct: 0, image: null },
+    { section: "Safe driving", question: "What should the driver do if the bonnet of the car opens while driving?", options: ["Slow down and park at the side of the road to close it properly", "Immediately park at the side of the road to close it properly", "Brake suddenly", "Accelerate quickly so that the bonnet will slam shut"], correct: 0, image: null },
+    { section: "Safe driving", question: "Which is the basic solution when a car has a short circuit?", options: ["Use a thick cloth to douse it", "Cut off the power or disconnect the battery terminals", "Use fuel to douse it", "Use sand to douse it"], correct: 1, image: null },
+    { section: "Safe driving", question: "What effect will it have if the driver's seat is set too far back?", options: ["Makes it easy to change gear", "Improves visibility and aids decision making", "Difficult to use the steering and other equipment, unable to use the clutch and brakes in an emergency", "Makes use of brakes easier"], correct: 2, image: null },
+    { section: "Safe driving", question: "How should you check whether the seat belt is working?", options: ["Pull the seat belt quickly to see if it locks", "Check to see if it is new or not", "Check to see if it has a brand name", "It must be a dark colour"], correct: 0, image: null },
+    { section: "Safe driving", question: "What is the first thing you should do if the car skids or loses balance?", options: ["Quickly change to a low gear and slow down", "Gently press the clutch pedal", "Turn the steering wheel left and right", "Slow down and hold the steering wheel firmly"], correct: 3, image: null },
+    { section: "Safe driving", question: "How should the front wheel be positioned when parking next to a kerb?", options: ["Turned toward the kerb", "Any position is fine", "Straight and parallel to the kerb or footpath", "Turned away from the kerb"], correct: 2, image: null },
+    { section: "Safe driving", question: "What is the result of changing into reverse gear while the car is still moving forward?", options: ["It does not affect any part of the car", "It is difficult to change into gear and will cause the gearbox to fail faster than normal", "Makes the transmission fluid run out quickly", "Makes the engine use more oil"], correct: 1, image: null },
+    { section: "Safe driving", question: "What speed should you use when driving in reverse?", options: ["Reverse slowly with caution", "You can reverse in any way", "Reverse like driving forward", "Use a speed according to the condition of the vehicle"], correct: 0, image: null },
+    { section: "Safe driving", question: "Which is the correct way to start the engine?", options: ["Apply the handbrake, check gear is in neutral, turn off electrical equipment, press the clutch, start the engine", "Change gear to neutral, apply the handbrake, start the engine", "Press the clutch, start the engine", "Release the handbrake, turn off electrical equipment, start the engine"], correct: 0, image: null },
+    { section: "Safe driving", question: "If it rains heavily and you cannot see the road clearly, what should you do?", options: ["Park the car immediately", "Turn on the headlights and quickly pass the area where there is heavy rain", "Quickly pass the area where there is heavy rain", "Park in a safe area, turn on the car's headlights and hazard lights."], correct: 3, image: null },
+    { section: "Safe driving", question: "What should you not do while driving in the rain?", options: ["Turn on the windscreen wipers", "Turn on hazard lights while driving", "Drive with more caution", "Reduce the speed of the vehicle"], correct: 1, image: null },
+    { section: "Safe driving", question: "Why must a driver look to the side before changing lane?", options: ["It will make it possible to change lane more quickly", "To see cars in the blind spot of the side mirrors", "To change lane without using a turn signal", "To be able to see people walking in a pedestrian area"], correct: 1, image: null },
+    { section: "Safe driving", question: "Which is the correct meaning of 'blind spot'?", options: ["The area at the rear of the vehicle which cannot be seen in the rear view mirror", "An area not visible to the driver through any mirror", "The area at the front of the vehicle that the driver cannot see", "The area on the left of the vehicle that the driver cannot see"], correct: 1, image: null },
+    { section: "Safe driving", question: "If the engine stops while pulling away on a slope, what should you do first?", options: ["Apply the brake and pull the handbrake immediately, preventing the car from rolling back", "Shift into neutral", "Restart the engine", "Turn on hazard lights"], correct: 0, image: null },
+    { section: "Safe driving", question: "What gear should be used for driving up or downhill?", options: ["Low gear", "High gear", "Neutral", "Any gear"], correct: 0, image: null },
+    { section: "Safe driving", question: "Why should low gear be used for driving downhill?", options: ["To increase the power of the vehicle", "To slow the vehicle", "To reduce engine heat", "To increase the speed of the vehicle"], correct: 1, image: null },
+    { section: "Safe driving", question: "Why should you not use the brakes continuously when driving downhill?", options: ["It will waste travelling time", "It will waste fuel", "It will cause the brake pads to overheat", "It will cause the vehicle to move slowly"], correct: 2, image: null },
+    { section: "Safe driving", question: "What should you do when driving through water?", options: ["Slow down but rev the engine slightly more than normal", "Turn on hazard lights", "Drive faster", "Drive at normal speed"], correct: 0, image: null },
+    { section: "Safe driving", question: "Why do you need to rev the engine a little to drive through water?", options: ["To make sure the car has a constant speed", "To keep the engine hot", "To have the car increase speed", "To prevent the engine from shutting down"], correct: 3, image: null },
+    { section: "Safe driving", question: "What should you do when driving through a flooded area?", options: ["Drive slowly, follow the car in front at a reasonable distance", "Try not to use the brakes", "Follow closely to the vehicle ahead", "Turn on hazard lights"], correct: 0, image: null },
+    { section: "Safe driving", question: "What should you test after driving through a flooded area?", options: ["Engine starting system", "Electrical system", "Brake system", "Suspension system"], correct: 2, image: null },
+    { section: "Safe driving", question: "Which is the greatest benefit provided by using engine braking to slow the vehicle when going downhill?", options: ["Get down the hill safely", "Reduce brake pad wear", "Save fuel", "Help the balance of the car"], correct: 0, image: null },
+    { section: "Safe driving", question: "Why does the car skid so easily during rain?", options: ["Rain causes cracks and potholes in the road", "Rainwater becomes a film between the tyres and the road", "Concrete roads absorb rainwater very well", "The road surface adjusts to temperature change too quickly"], correct: 1, image: null },
+    { section: "Safe driving", question: "What should you not do while driving in heavy rain?", options: ["Drive fast and brake violently", "Drive at a lower speed", "Turn on the headlights", "Stop and wait on the road"], correct: 0, image: null },
+    { section: "Safe driving", question: "Which is the correct practice for driving at night?", options: ["Turn on high beam at all times while driving", "Drive slower than normal or no faster than suitable for the distance you can see", "Drive as fast as normal", "Turn on hazard lights at all times while driving"], correct: 1, image: null },
+    { section: "Safe driving", question: "What is the first thing you should do after an accident?", options: ["Notify recovery assistance", "Notify the police", "Notify insurance", "Turn on hazard lights and help the injured"], correct: 3, image: null },
+    { section: "Safe driving", question: "If someone else is injured in an accident, what should you do if you are not injured yourself?", options: ["Help the injured and call for an ambulance immediately", "No concern if the victim is not someone you know", "Inform the local police", "Notify recovery assistance"], correct: 0, image: null },
+    { section: "Safe driving", question: "Which is correct to save fuel when driving?", options: ["The car will save fuel if driven faster", "The car will save fuel if you drive at a constant speed", "The car will save fuel if you accelerate frequently", "The car will save fuel if driven at irregular speeds"], correct: 1, image: null },
+    { section: "Safe driving", question: "What should you do if it starts raining while you are driving?", options: ["Reduce speed", "Drive faster to avoid the rain", "Turn on hazard lights and drive quickly through the area", "Stop the car on the side of the road immediately"], correct: 0, image: null },
+    { section: "Safe driving", question: "What should you do when driving at night?", options: ["Use high beam and low beam when necessary", "Turn on hazard lights while overtaking", "Drive close to the vehicle ahead so they know we are there", "Use high beam throughout the drive"], correct: 0, image: null },
+    { section: "Safe driving", question: "What should you do before a long distance drive?", options: ["Have an energy drink before travelling", "Get enough rest", "Eat a meal before travelling", "Take a friend with you"], correct: 1, image: null },
+    { section: "Safe driving", question: "Which is correct when approaching an ungated railway track?", options: ["Slow down and be prepared to stop", "Increase speed to pass through faster", "Sound the horn for safety", "Open the window to listen for the train warning signal"], correct: 0, image: null },
+    { section: "Safe driving", question: "What should you do if your engine catches fire while you are driving?", options: ["Drive into a river at the side of the road", "Park and abandon the vehicle immediately", "Stay calm, park at the side of the road, and use a fire extinguisher", "Notify recovery assistance"], correct: 2, image: null },
+    { section: "Safe driving", question: "Which of these wastes fuel?", options: ["Worn out tyres", "Driving at a constant speed", "Correct brake adjustment", "Overloading the vehicle"], correct: 3, image: null },
+
+    // Section 9: Vehicle maintenance
+    { section: "Vehicle maintenance", question: "Which battery terminal should have an insulated cover?", options: ["Positive terminal", "Negative terminal", "Insulated cover is not necessary", "Both terminals"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "What is the cause of the battery not charging?", options: ["The sound system is turned on too much", "The battery terminal insulation is broken", "The turn signal has been turned on too much", "The alternator is damaged or the alternator belt is loose or broken"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What is the cause of the car not starting?", options: ["Clogged air filter", "Brake fluid empty", "Coolant fluid empty", "Battery has no charge"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What is a simple way to check if the battery has charge?", options: ["Sound the horn and listen to see if it sounds normal or quiet", "Drive the car 2-3 metres and test the brakes", "Press the clutch and shift into gear", "Turn the steering wheel left and right"], correct: 0, image:null },
+    { section: "Vehicle maintenance", question: "When should drivers use hazard lights?", options: ["When there is fog, rain, dust or smoke in road", "When driving through a crossroads", "When making a U-turn or changing lane", "When the car breaks down or is in an accident"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What is the basic solution when a short circuit occurs?", options: ["Quickly open the radiator cap", "Stop the engine and disconnect a battery terminal", "Quickly call the fire department", "Splash with water"], correct: 1, image: null },
+    { section: "Vehicle maintenance", question: "What is the best way to fix corroded battery terminals?", options: ["Wash with warm water and apply grease", "Wash with vinegar", "Wash with lime juice", "Wash with distilled water"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "To disconnect the battery terminals, which terminal should be disconnected first?", options: ["Either one is fine", "Positive terminal", "Both terminals at the same time", "Negative terminal"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What type of water should be used to fill the battery?", options: ["Distilled water", "Rainwater", "Wellwater", "Soapy water"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "What fluid level should be maintained in the battery?", options: ["Keep it between the specified limits", "Keep it slightly below the specified level", "Keep it slightly above the specified level", "Fill until overflowing then close the lid"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "What colour should not appear on the dashboard when driving?", options: ["Green", "Yellow", "Red", "Blue"], correct: 2, image: null },
+    { section: "Vehicle maintenance", question: "What is the function of a car battery?", options: ["To store and provide electricity", "To use when the engine is off", "To cut the power", "To produce electricity"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "How many volts does a car battery use?", options: ["12 volts", "15 volts", "24 volts", "220 volts"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "What does the starter do?", options: ["Makes the steering wheel turn well", "Starts the engine", "Makes the brakes work better", "Make the air conditioning colder"], correct: 1, image: null },
+    { section: "Vehicle maintenance", question: "A red warning light shows on the dashboard after driving for some distance. What is the cause?", options: ["The alternator is damaged", "The battery is damaged", "The battery is almost at the end of its life", "Battery fluid is dry"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "What does the alternator do?", options: ["Starts the engine", "Generates electricity", "Turns off the engine", "Checks the temperature in the car"], correct: 1, image: null },
+    { section: "Vehicle maintenance", question: "How should you refuel a petrol engine car?", options: ["Fill with a lower grade fuel to save money", "Fill with a higher grade fuel to prevent engine damage", "Fill with the correct octane fuel specified in the manual", "Fill with any grade of fuel as convenient"], correct: 2, image: null },
+    { section: "Vehicle maintenance", question: "Which is not a function of engine oil?", options: ["Cooling", "To separate two surfaces", "To create viscosity", "Remove debris from the engine"], correct: 2, image: null },
+    { section: "Vehicle maintenance", question: "Which parts should be changed along with the engine oil?", options: ["Fan belt", "Spark plugs", "Fuel filter", "Oil filter"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What is used to check engine oil level?", options: ["Oil sump", "Oil filter cap", "Oil filter", "Dipstick"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What is the effect of low pressure in the front left tyre?", options: ["The rear tyres will wear unevenly", "The car will use less fuel", "The steering will pull to the right", "The steering will pull to the left"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What is the effect of under-inflated tyres?", options: ["The centre of the tyre tread will wear faster", "The car will give a firm ride", "The tyre tread on the sides will wear out", "The car will use less fuel"], correct: 2, image: null },
+    { section: "Vehicle maintenance", question: "What is the effect of over-inflated tyres?", options: ["The centre of the tyre tread will wear faster", "Driving will be smoother", "The car will use less fuel", "The tyre tread on the sides will wear out"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "How often should you check tyre pressure?", options: ["Monthly", "Every 2 months", "Every 3 months", "At least once a week"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "Which is not a cause of a tyre bursting?", options: ["Using tyres after long storage", "Using expired tyres", "Overloading the vehicle", "Inflating the tyres to the specified pressure"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What is the function of the tyres?", options: ["To connect the engine", "To provide power to the car", "To grip the road and prevent skidding", "Cooling"], correct: 2, image: null },
+    { section: "Vehicle maintenance", question: "How should you inflate car tyres?", options: ["Tap the tyre and listen to the sound of the rubber", "Guess by eye", "Follow the vehicle instruction manual", "Inflate as much as you want"], correct: 2, image: null },
+    { section: "Vehicle maintenance", question: "What is the benefit of tyre dust caps?", options: ["Prevents leaks and stops dirt from entering", "Prevents tyre failure", "Prevents tyre theft", "Prevents people from inflating"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "Which part of the car's equipment is not connected to the fan belt?", options: ["Air conditioner", "Alternator", "Water pump", "Air filter"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "Which normally has a loud sound?", options: ["A loose fan belt", "Tyres on the road", "The windscreen wipers", "Air conditioning compressor"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "Which is not a cause of white exhaust smoke?", options: ["Air filter is clogged", "Worn piston rings", "Engine oil overfilled", "Engine is worn out"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "Which is not a cause of the engine overheating?", options: ["Radiator is dry", "Battery fluid is dry", "Fan belt is broken", "Lack of engine oil"], correct: 1, image: null },
+    { section: "Vehicle maintenance", question: "On which wheels does the foot brake work?", options: ["Left front wheel, right rear wheel", "Front wheels", "Rear wheels", "All 4 wheels"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What colour is good quality brake fluid?", options: ["Translucent yellow", "Dark black", "Red", "Dark brown"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "Which wheels does the handbrake function on?", options: ["The rear wheels", "The front wheels", "All 4 wheels", "Right rear wheel, left front wheel"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "What is the correct way to check engine oil level?", options: ["Listen to the sound of the engine", "Pull out the oil dipstick and check", "Check for oil dripping", "Open the oil filler to see"], correct: 1, image: null },
+    { section: "Vehicle maintenance", question: "What is the function of a car radiator?", options: ["Engine cooling", "Makes the car faster", "Cools the car interior", "Saves fuel"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "To what level should water be filled in the radiator reservoir?", options: ["To between 'Full' and 'Low'", "To above 'Full' level", "To below 'Low' level", "Fill up to the lid"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "What is normal engine temperature?", options: ["60-70 degrees Celsius", "50-60 degrees Celsius", "40-50 degrees Celsius", "80-95 degrees Celsius"], correct: 3, image: null },
+    { section: "Vehicle maintenance", question: "What should you not do if the engine is overheated?", options: ["Add water when the engine cools down", "Pour water over the engine to cool it", "Open the bonnet hood to dissipate heat", "Turn off the air-con, open the windows and park the car"], correct: 1, image: null },
+    { section: "Vehicle maintenance", question: "The low level of which liquid has a greater chance of causing an accident?", options: ["Brake fluid level", "Battery fluid level", "Engine oil level", "Windscreen washer level"], correct: 0, image: null },
+    { section: "Vehicle maintenance", question: "When should tyre pressure be checked?", options: ["When the tyres are cold", "After driving for several hours", "When the tyres are hot", "After driving at high speed"], correct: 0, image: null }
+
+    ];
+    
+    // --- App State & Logic ---
+    let state = {
+        currentView: 'learn',
+        searchQuery: '',
+        test: {
+            questions: [],
+            userAnswers: [],
+            timeLeft: 3600,
+            showResults: false,
+            timerInterval: null
+        }
+    };
+    
+    const contentArea = document.getElementById('content-area');
+
+    function render() {
+        if (state.currentView === 'learn') {
+            renderLearningHub();
+        } else if (state.currentView === 'test') {
+            renderMockTest();
+        }
+    }
+
+    function toggleDrawer() {
+        document.body.classList.toggle('drawer-open');
+    }
+
+    function switchView(view, event) {
+        if (event) event.preventDefault();
+        state.currentView = view;
+        
+        document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('selected'));
+        document.getElementById(`nav-${view}`).classList.add('selected');
+        
+        if (state.test.timerInterval) {
+            clearInterval(state.test.timerInterval);
+            state.test.timerInterval = null;
+        }
+
+        if (view === 'test') {
+            startNewTest();
+        } else {
+            render();
+        }
+
+        if (window.innerWidth < 768) { // md breakpoint
+            toggleDrawer();
+        }
+    }
+
+    function handleSearch() {
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('clear-search-btn');
+        state.searchQuery = searchInput.value.toLowerCase();
+        
+        if (state.searchQuery) {
+            clearBtn.classList.remove('hidden');
+        } else {
+            clearBtn.classList.add('hidden');
+        }
+
+        if (state.currentView === 'learn') {
+            renderLearningHub();
+        } else if (state.currentView === 'test' && !state.test.showResults) {
+            renderMockTest();
+        }
+    }
+
+    function clearSearch() {
+        const searchInput = document.getElementById('search-input');
+        searchInput.value = '';
+        handleSearch();
+    }
+    
+    // --- Learning Hub ---
+    function renderLearningHub() {
+        let html = `<h2 class="text-3xl font-bold text-gray-800 mb-6">Learning Hub</h2>`;
+
+        const filteredContent = learningContent.filter(c =>
+            c.title.toLowerCase().includes(state.searchQuery) || c.content.toLowerCase().includes(state.searchQuery)
+        );
+
+        html += `<h3 class="text-2xl font-bold text-gray-700 mt-8 mb-4">Driver's Handbook</h3>`;
+        if (filteredContent.length > 0) {
+            html += filteredContent.map(item => `
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h4 class="text-xl font-semibold mb-2">${item.title}</h4>
+                    <div class="prose max-w-none">${item.content}</div>
+                </div>
+            `).join('');
+        } else {
+             html += `<p>No handbook content matches your search.</p>`;
+        }
+        
+        const filteredQuestions = questions.filter(q =>
+            q.question.toLowerCase().includes(state.searchQuery) || q.options.some(opt => opt.toLowerCase().includes(state.searchQuery))
+        );
+
+        const groupedQuestions = filteredQuestions.reduce((acc, q) => {
+            if (!acc[q.section]) acc[q.section] = [];
+            acc[q.section].push(q);
+            return acc;
+        }, {});
+
+        html += `<h3 class="text-2xl font-bold text-gray-700 mt-8 mb-4">Practice Questions by Category</h3>`;
+
+        if (Object.keys(groupedQuestions).length > 0) {
+            for (const section in groupedQuestions) {
+                html += `<div class="bg-white rounded-lg shadow-md p-6 mb-6">`;
+                html += `<h4 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">${section}</h4>`;
+                html += groupedQuestions[section].map((q) => {
+                    const globalIndex = questions.findIndex(originalQ => originalQ.question === q.question);
+                    return renderQuestionCard(q, globalIndex, false);
+                }).join('');
+                html += `</div>`;
+            }
+        } else {
+            html += `<p>No questions match your search.</p>`;
+        }
+        
+        contentArea.innerHTML = html;
+    }
+
+    function toggleAnswer(index) {
+        const answerDiv = document.getElementById(`answer-${index}`);
+        const button = document.querySelector(`button[onclick="toggleAnswer(${index})"]`);
+        if (answerDiv.style.display === 'none' || answerDiv.style.display === '') {
+            answerDiv.style.display = 'block';
+            button.innerHTML = 'Hide Answer';
+        } else {
+            answerDiv.style.display = 'none';
+            button.innerHTML = 'Reveal Answer';
+        }
+    }
+
+    // --- Mock Test ---
+    function startNewTest() {
+        if (state.test.timerInterval) clearInterval(state.test.timerInterval);
+        const shuffled = [...questions].sort(() => 0.5 - Math.random());
+        state.test = {
+            questions: shuffled.slice(0, 50),
+            userAnswers: Array(50).fill(null),
+            timeLeft: 3600,
+            showResults: false,
+            timerInterval: null
+        };
+        renderMockTest();
+        state.test.timerInterval = setInterval(updateTimer, 1000);
+    }
+    
+    function updateTimer() {
+        if(state.test.timeLeft > 0) state.test.timeLeft--;
+        const timerEl = document.getElementById('timer');
+        if (timerEl) {
+            const minutes = Math.floor(state.test.timeLeft / 60);
+            const secs = state.test.timeLeft % 60;
+            timerEl.textContent = `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        if (state.test.timeLeft <= 0 && !state.test.showResults) {
+            handleSubmitTest();
+        }
+    }
+
+    function handleAnswerChange(qIndex, answerIndex) {
+        state.test.userAnswers[qIndex] = answerIndex;
+    }
+
+    function handleSubmitTest() {
+        if (state.test.timerInterval) clearInterval(state.test.timerInterval);
+        state.test.timerInterval = null;
+        state.test.showResults = true;
+        renderMockTestResults();
+    }
+    
+    function renderMockTest() {
+        const testQuestionsToRender = state.test.questions.filter(q =>
+            q.question.toLowerCase().includes(state.searchQuery) ||
+            q.options.some(opt => opt.toLowerCase().includes(state.searchQuery))
+        );
+        
+        let html = `
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
+                <h2 class="text-3xl font-bold text-gray-800">Mock Theory Test</h2>
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <div class="bg-white p-3 rounded-lg shadow-md text-center">
+                        <p class="text-lg font-semibold">Time Left: <span id="timer">60:00</span></p>
+                    </div>
+                    <button onclick="startNewTest()" title="Get New Questions" class="flex items-center justify-center px-4 py-3 bg-green-500 text-white font-semibold rounded-lg shadow-md hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.899 2.186l-1.32.39A5.002 5.002 0 005.999 7H8a1 1 0 110 2H3a1 1 0 01-1-1V3a1 1 0 011-1zm12 14a1 1 0 01-1-1v-2.101a7.002 7.002 0 01-11.899-2.186l1.32-.39A5.002 5.002 0 0014.001 13H12a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 01-1 1z" clip-rule="evenodd" /></svg>
+                        <span class="hidden sm:inline ml-2">New Test</span>
+                    </button>
+                </div>
+            </div>
+            <p class="text-gray-600 mb-6">Answer 50 questions in 60 minutes. You need to score at least 90% (45 questions correct) to pass.</p>
+        `;
+        
+        if (testQuestionsToRender.length > 0) {
+             html += testQuestionsToRender.map(q => {
+                const originalIndex = state.test.questions.findIndex(originalQ => originalQ.question === q.question);
+                return renderQuestionCard(q, originalIndex, true);
+            }).join('');
+        } else {
+             html += `<p class="text-center text-gray-600 mt-8">No questions in the current test match your search.</p>`;
+        }
+        
+        html += `<button onclick="handleSubmitTest()" class="mt-4 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-75">Submit Test</button>`;
+        
+        contentArea.innerHTML = html;
+        // Ensure timer is correctly displayed on re-render
+        if(document.getElementById('timer')) {
+            document.getElementById('timer').textContent = `${Math.floor(state.test.timeLeft / 60)}:${(state.test.timeLeft % 60).toString().padStart(2, '0')}`;
+        }
+    }
+    
+    function revealTestAnswer(index) {
+        const question = state.test.questions[index];
+        const questionCard = document.querySelector(`input[name="q-${index}"]`).closest('.question-card');
+        const labels = questionCard.querySelectorAll('label');
+
+        labels.forEach((label, optIndex) => {
+            const span = label.querySelector('span');
+            // Remove any existing icons first to prevent duplicates
+            const existingIcon = label.querySelector('.reveal-icon');
+            if(existingIcon) existingIcon.remove();
+            
+            // Clear previous styles
+            span.classList.remove('correct-answer-label', 'incorrect-answer-label');
+
+            if (optIndex === question.correct) {
+                span.classList.add('correct-answer-label');
+                label.insertAdjacentHTML('beforeend', `<svg class="w-5 h-5 text-green-600 ml-2 reveal-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>`);
+            }
+        });
+    }
+
+    function renderMockTestResults() {
+        const score = state.test.userAnswers.reduce((count, answer, index) => {
+            return answer === state.test.questions[index].correct ? count + 1 : count;
+        }, 0);
+        const scorePercentage = (score / 50) * 100;
+        const passed = scorePercentage >= 90;
+        
+        let html = `
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Test Results</h2>
+            <div class="p-6 rounded-lg mb-6 ${passed ? 'bg-green-100' : 'bg-red-100'}">
+                 <p class="text-2xl font-bold">Your Score: ${score} out of 50 (${scorePercentage}%)</p>
+                 <p class="text-xl font-semibold mt-2 ${passed ? 'text-green-700' : 'text-red-700'}">
+                    ${passed ? 'Congratulations! You passed.' : 'You did not pass. A score of 90% (45/50) is required.'}
+                 </p>
+            </div>
+            <button onclick="startNewTest()" class="mb-6 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700">Start New Test</button>
+            <h3 class="text-2xl font-bold text-gray-700 mt-4 mb-4">Review Your Answers</h3>
+        `;
+
+        html += state.test.questions.map((q, index) => renderQuestionCard(q, index, true, true)).join('');
+        contentArea.innerHTML = html;
+    }
+
+
+    // --- Generic Card Renderer ---
+    function renderQuestionCard(question, index, isTestMode, showResults = false) {
+        let optionsHtml = '';
+        const userAnswer = isTestMode ? state.test.userAnswers[index] : null;
+
+        question.options.forEach((option, optIndex) => {
+            let labelClass = "";
+            let checked = userAnswer === optIndex ? 'checked' : '';
+            let disabled = showResults ? 'disabled' : '';
+            let icon = '';
+
+            if (showResults) {
+                if (optIndex === question.correct) {
+                    labelClass = "correct-answer-label";
+                    icon = `<svg class="w-5 h-5 text-green-600 ml-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>`;
+                }
+                if (optIndex === userAnswer && userAnswer !== question.correct) {
+                    labelClass = "incorrect-answer-label";
+                     icon = `<svg class="w-5 h-5 text-red-600 ml-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>`;
+                }
+            }
+
+            optionsHtml += `
+                <label class="flex items-center p-2 rounded-md cursor-pointer hover:bg-gray-50">
+                    <input type="radio" name="q-${index}" value="${optIndex}" ${checked} ${disabled} onchange="${isTestMode ? `handleAnswerChange(${index}, ${optIndex})` : ''}" class="mr-3 h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                    <span class="${labelClass}">${option}</span>
+                    ${icon}
+                </label>
+            `;
+        });
+        
+        const cardClass = isTestMode ? 'question-card' : '';
+
+        let cardHtml = `
+            <div class="${cardClass} bg-white rounded-lg shadow-md p-4 sm:p-6 mb-4">
+                <p class="font-semibold text-gray-800 text-base sm:text-lg mb-4">${isTestMode ? `Question ${index + 1}:` : ''} ${question.question}</p>
+                ${question.image ? `<div class="my-4 text-center"><img src="${question.image}" alt="Traffic Sign" class="inline-block max-h-36 rounded-md"></div>` : ''}
+                <div class="space-y-2">${optionsHtml}</div>
+        `;
+        
+        if (!isTestMode) { // Learning Hub "Reveal Answer"
+             cardHtml += `
+                <div class="mt-4">
+                    <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-100 text-sm" onclick="toggleAnswer(${index})">Reveal Answer</button>
+                    <div id="answer-${index}" style="display: none;" class="mt-3 p-3 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
+                        <p><strong>Correct Answer: </strong>${questions[index].options[questions[index].correct]}</p>
+                    </div>
+                </div>
+             `;
+        }
+
+        if (isTestMode && !showResults) { // Mock Test "Reveal Answer"
+             cardHtml += `
+                <div class="mt-4">
+                    <button class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-md hover:bg-gray-100" onclick="revealTestAnswer(${index})">Reveal Answer</button>
+                </div>
+             `;
+        }
+
+
+        cardHtml += `</div>`;
+        return cardHtml;
+    }
+    
+    // Initial render
+    document.addEventListener('DOMContentLoaded', () => {
+        // A full data load can be slow, so show a loading message.
+        const contentArea = document.getElementById('content-area');
+        contentArea.innerHTML = `<p class="text-center text-gray-600">Loading learning materials...</p>`;
+        // Use a timeout to allow the browser to render the loading message before the heavy data processing
+        setTimeout(() => {
+             switchView('learn', null);
+        }, 50);
+    });
+</script>
+
+</body>
+</html>
+
